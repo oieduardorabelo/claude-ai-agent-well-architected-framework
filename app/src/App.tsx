@@ -70,7 +70,7 @@ export function App() {
       <div className="bg-ink text-canvas">
         <div className="mx-auto flex h-8 max-w-[1380px] items-center justify-center px-5 text-xs">
           <a
-            href="https://github.com/oieduardorabelo/claude-well-architected-review"
+            href="https://github.com/oieduardorabelo/claude-ai-agent-well-architected-framework"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-medium text-canvas/90 transition hover:text-white"

@@ -4,14 +4,14 @@ import { OverallStats } from '../utils/risk';
 
 interface HomeScreenProps {
   stats: OverallStats;
-  onStartSetup: () => void;
+  onStartDiscovery: () => void;
   onBrowsePillar: (pillarId: string) => void;
   onOpenSummary: () => void;
 }
 
 export function HomeScreen({
   stats,
-  onStartSetup,
+  onStartDiscovery,
   onBrowsePillar,
   onOpenSummary,
 }: HomeScreenProps) {
@@ -36,10 +36,10 @@ export function HomeScreen({
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={onStartSetup}
+            onClick={onStartDiscovery}
             className="inline-flex items-center gap-2 rounded-lg bg-[#D97757] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#BC5E3F]"
           >
-            <span>{hasProgress ? 'Edit engagement setup' : 'Start client discovery'}</span>
+            <span>{hasProgress ? 'Continue discovery' : 'Start discovery'}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
 
@@ -120,10 +120,10 @@ export function HomeScreen({
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           <div>
             <div className="mb-1.5 font-mono text-xs font-semibold text-[#BC5E3F]">Step 1</div>
-            <h3 className="mb-1 text-sm font-semibold text-[#141413]">Scope the workload</h3>
+            <h3 className="mb-1 text-sm font-semibold text-[#141413]">Jump into the questions</h3>
             <p className="text-xs leading-relaxed text-[#6B6963]">
-              Pick the agent pattern and lifecycle phase so questions that do not apply stay out of
-              the way.
+              Start answering right away without filling out forms upfront. Add client details
+              whenever you are ready.
             </p>
           </div>
           <div>

@@ -35,9 +35,15 @@ function loadInitialState(): DiscoveryState {
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw) as Partial<DiscoveryState>;
     const def = createDefaultState();
+    const rawScreen = parsed.screen as string | undefined;
+    const screen: DiscoveryState['screen'] =
+      rawScreen === 'setup'
+        ? 'discovery'
+        : ((parsed.screen ?? def.screen) as DiscoveryState['screen']);
     return {
       ...def,
       ...parsed,
+      screen,
       meta: { ...def.meta, ...(parsed.meta ?? {}) },
       answers: parsed.answers ?? {},
     };

@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Save,
   ChevronDown,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { DiscoveryState, OverallStats } from '../utils/risk';
 
@@ -17,6 +18,7 @@ interface TopBarProps {
   savedAt: string;
   onSetScreen: (screen: DiscoveryState['screen']) => void;
   onStartDiscovery: () => void;
+  onOpenSessionDetails: () => void;
   onExportMarkdown: () => void;
   onExportJson: () => void;
   onImportJson: (file: File) => void;
@@ -29,6 +31,7 @@ export function TopBar({
   savedAt,
   onSetScreen,
   onStartDiscovery,
+  onOpenSessionDetails,
   onExportMarkdown,
   onExportJson,
   onImportJson,
@@ -48,16 +51,15 @@ export function TopBar({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const inDiscoveryFlow =
-    state.screen === 'setup' || state.screen === 'discovery' || state.screen === 'summary';
+  const inDiscoveryFlow = state.screen === 'discovery' || state.screen === 'summary';
   const hasProgress = stats.answered > 0;
-  const titleLabel = state.meta.workload || state.meta.client || 'Untitled engagement';
+  const sessionLabel =
+    [state.meta.client, state.meta.workload].filter(Boolean).join(' / ') || 'Add session details';
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#E6E2D8] bg-[#FAF9F5]/95 backdrop-blur-sm">
       {/* Main Navigation Row */}
       <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 px-5">
-        {/* Brand */}
         <button
           type="button"
           onClick={() => onSetScreen('home')}
@@ -99,63 +101,67 @@ export function TopBar({
         </nav>
 
         {/* Primary Discovery CTA */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onStartDiscovery}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
-              inDiscoveryFlow
-                ? 'border border-[#D97757] bg-[#FBF0EC] text-[#BC5E3F]'
-                : 'bg-[#D97757] text-white shadow-xs hover:bg-[#BC5E3F]'
-            }`}
-          >
-            <span>
-              {hasProgress ? `Discovery (${stats.answered}/${stats.total})` : 'Start discovery'}
-            </span>
-            {!inDiscoveryFlow && <ArrowRight className="h-3.5 w-3.5" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onStartDiscovery}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+            inDiscoveryFlow
+              ? 'border border-[#D97757] bg-[#FBF0EC] text-[#BC5E3F]'
+              : 'bg-[#D97757] text-white shadow-xs hover:bg-[#BC5E3F]'
+          }`}
+        >
+          <span>
+            {hasProgress ? `Discovery (${stats.answered}/${stats.total})` : 'Start discovery'}
+          </span>
+          {!inDiscoveryFlow && <ArrowRight className="h-3.5 w-3.5" />}
+        </button>
       </div>
 
-      {/* Discovery Workflow Sub-Bar (only shown when inside Discovery) */}
+      {/* Discovery Workflow Sub-Bar */}
       {inDiscoveryFlow && (
         <div className="border-t border-[#ECE8DD] bg-[#F6F4EE]/90">
           <div className="mx-auto flex h-11 max-w-[1380px] items-center justify-between gap-4 px-5">
             <div className="flex items-center gap-1 text-xs font-medium">
-              {(
-                [
-                  { id: 'setup', label: '1. Setup' },
-                  { id: 'discovery', label: `2. Questions (${stats.answered}/${stats.total})` },
-                  { id: 'summary', label: '3. Summary & Export' },
-                ] as const
-              ).map((step) => {
-                const active = state.screen === step.id;
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => onSetScreen(step.id)}
-                    className={`rounded-md px-2.5 py-1 transition ${
-                      active
-                        ? 'bg-white text-[#141413] shadow-2xs'
-                        : 'text-[#6B6963] hover:text-[#141413]'
-                    }`}
-                  >
-                    {step.label}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => onSetScreen('discovery')}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  state.screen === 'discovery'
+                    ? 'bg-white text-[#141413] shadow-2xs'
+                    : 'text-[#6B6963] hover:text-[#141413]'
+                }`}
+              >
+                Questions ({stats.answered}/{stats.total})
+              </button>
+              <button
+                type="button"
+                onClick={() => onSetScreen('summary')}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  state.screen === 'summary'
+                    ? 'bg-white text-[#141413] shadow-2xs'
+                    : 'text-[#6B6963] hover:text-[#141413]'
+                }`}
+              >
+                Summary &amp; Export
+              </button>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="hidden max-w-[200px] truncate text-xs text-[#6B6963] md:inline">
-                {titleLabel}
-              </span>
+            <div className="flex items-center gap-2.5">
               {savedAt && (
                 <span className="hidden text-[11px] text-[#8A877F] lg:inline">
                   Saved {savedAt}
                 </span>
               )}
+
+              <button
+                type="button"
+                onClick={onOpenSessionDetails}
+                className="inline-flex max-w-[220px] items-center gap-1.5 rounded-md border border-[#DCD7CA] bg-white px-2.5 py-1 text-xs font-medium text-[#4A4843] transition hover:bg-[#F4F2EC] hover:text-[#141413]"
+                title="Edit optional client and session details"
+              >
+                <SlidersHorizontal className="h-3 w-3 shrink-0 text-[#8A877F]" />
+                <span className="truncate">{sessionLabel}</span>
+              </button>
 
               <div className="relative" ref={exportRef}>
                 <button
@@ -220,7 +226,7 @@ export function TopBar({
                       type="button"
                       onClick={() => {
                         setExportOpen(false);
-                        if (confirm('Reset all answers and engagement details?')) {
+                        if (confirm('Reset all answers and session details?')) {
                           onReset();
                         }
                       }}

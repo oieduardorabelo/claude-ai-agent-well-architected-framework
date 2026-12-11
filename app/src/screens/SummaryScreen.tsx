@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, FileText, Printer } from 'lucide-react';
+import { ArrowUpRight, FileText, Printer, SlidersHorizontal } from 'lucide-react';
 import { LENS, Pillar, Question, RiskLevel } from '../data/lens';
 import {
   DiscoveryState,
@@ -14,6 +14,7 @@ interface SummaryScreenProps {
   state: DiscoveryState;
   stats: OverallStats;
   onJumpToQuestion: (qId: string) => void;
+  onOpenSessionDetails: () => void;
   onExportMarkdown: () => void;
 }
 
@@ -23,6 +24,7 @@ export function SummaryScreen({
   state,
   stats,
   onJumpToQuestion,
+  onOpenSessionDetails,
   onExportMarkdown,
 }: SummaryScreenProps) {
   const [tab, setTab] = useState<BacklogTab>('HIGH_RISK');
@@ -76,7 +78,15 @@ export function SummaryScreen({
           </p>
         </div>
 
-        <div className="no-print flex items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSessionDetails}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD7CA] bg-white px-3 py-2 text-xs font-medium text-[#141413] hover:bg-[#F4F2EC]"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#6B6963]" />
+            Session details
+          </button>
           <button
             type="button"
             onClick={() => window.print()}

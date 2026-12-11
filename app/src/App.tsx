@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { useDiscoveryStore } from './hooks/useDiscoveryStore';
 import { computeStats } from './utils/risk';
 import { TopBar } from './components/TopBar';
+import { SessionDetailsDrawer } from './components/SessionDetailsDrawer';
 import { HomeScreen } from './screens/HomeScreen';
 import { PillarsScreen } from './screens/PillarsScreen';
-import { SetupScreen } from './screens/SetupScreen';
 import { DiscoveryScreen } from './screens/DiscoveryScreen';
 import { GuidanceScreen } from './screens/GuidanceScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
@@ -28,6 +28,7 @@ export function App() {
   } = useDiscoveryStore();
 
   const [browsePillarId, setBrowsePillarId] = useState<string>('ALL');
+  const [detailsOpen, setDetailsOpen] = useState<boolean>(false);
   const stats = useMemo(() => computeStats(state.answers), [state.answers]);
 
   const handleBrowsePillar = (pillarId: string) => {
@@ -36,11 +37,7 @@ export function App() {
   };
 
   const handleStartDiscovery = () => {
-    if (stats.answered > 0) {
-      setScreen('discovery');
-    } else {
-      setScreen('setup');
-    }
+    setScreen('discovery');
   };
 
   return (
@@ -54,6 +51,7 @@ export function App() {
           setScreen(screen);
         }}
         onStartDiscovery={handleStartDiscovery}
+        onOpenSessionDetails={() => setDetailsOpen(true)}
         onExportMarkdown={exportMarkdown}
         onExportJson={exportJson}
         onImportJson={importJsonFile}
@@ -63,7 +61,7 @@ export function App() {
       {state.screen === 'home' && (
         <HomeScreen
           stats={stats}
-          onStartSetup={() => setScreen('setup')}
+          onStartDiscovery={handleStartDiscovery}
           onBrowsePillar={handleBrowsePillar}
           onOpenSummary={() => setScreen('summary')}
         />
@@ -79,16 +77,6 @@ export function App() {
 
       {state.screen === 'guidance' && (
         <GuidanceScreen onJumpToQuestion={setActiveQuestion} />
-      )}
-
-      {state.screen === 'setup' && (
-        <SetupScreen
-          meta={state.meta}
-          stats={stats}
-          onUpdateMeta={updateMeta}
-          onSelectPreset={selectWorkloadPreset}
-          onStart={() => setScreen('discovery')}
-        />
       )}
 
       {state.screen === 'discovery' && (
@@ -109,9 +97,18 @@ export function App() {
           state={state}
           stats={stats}
           onJumpToQuestion={setActiveQuestion}
+          onOpenSessionDetails={() => setDetailsOpen(true)}
           onExportMarkdown={exportMarkdown}
         />
       )}
+
+      <SessionDetailsDrawer
+        open={detailsOpen}
+        meta={state.meta}
+        onClose={() => setDetailsOpen(false)}
+        onUpdateMeta={updateMeta}
+        onSelectPreset={selectWorkloadPreset}
+      />
     </div>
   );
 }

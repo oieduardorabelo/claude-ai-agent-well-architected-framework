@@ -109,15 +109,12 @@ export function GuidanceScreen({ onJumpToQuestion }: GuidanceScreenProps) {
                   </h2>
                 </div>
 
-                <div className="space-y-3">
+                <div className="divide-y divide-[#E8E4DA] border-t border-[#E8E4DA]">
                   {pillar.questions.map((q) => (
-                    <article
-                      key={q.id}
-                      className="rounded-xl border border-[#E5E1D6] bg-white p-5 shadow-2xs"
-                    >
-                      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                    <article key={q.id} className="py-5">
+                      <div className="mb-1.5 flex flex-wrap items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-[#6B6963]">
+                          <span className="font-mono text-xs font-semibold text-[#8A877F]">
                             {q.code}
                           </span>
                           <span className="text-xs text-[#8A877F]">{q.phase}</span>
@@ -132,18 +129,18 @@ export function GuidanceScreen({ onJumpToQuestion }: GuidanceScreenProps) {
                         </button>
                       </div>
 
-                      <h3 className="font-editorial mb-2 text-base font-bold text-[#141413]">
+                      <h3 className="font-editorial mb-1.5 text-lg font-bold text-[#141413]">
                         {q.title}
                       </h3>
 
                       <p className="text-sm leading-relaxed text-[#4A4843]">{q.improvementPlan}</p>
 
-                      <details className="mt-3 border-t border-[#F2EFE8] pt-3">
-                        <summary className="cursor-pointer text-xs font-medium text-[#6B6963] select-none hover:text-[#141413]">
+                      <details className="mt-3">
+                        <summary className="cursor-pointer text-xs font-medium text-[#7C7A74] select-none hover:text-[#141413]">
                           Risk rules and source links
                         </summary>
-                        <div className="mt-3 space-y-3">
-                          <div className="space-y-1.5 rounded-lg bg-[#FAF9F5] p-3">
+                        <div className="mt-3 space-y-3 rounded-xl bg-[#F3F0E8]/80 p-4">
+                          <div className="space-y-1.5">
                             {q.riskRules.map((rule, idx) => (
                               <div
                                 key={idx}
@@ -157,7 +154,7 @@ export function GuidanceScreen({ onJumpToQuestion }: GuidanceScreenProps) {
                             ))}
                           </div>
 
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-2 border-t border-[#E6E2D8] pt-3">
                             {q.sources.map((slug) => {
                               const src = SOURCE_META[slug];
                               if (!src) return null;
@@ -167,7 +164,7 @@ export function GuidanceScreen({ onJumpToQuestion }: GuidanceScreenProps) {
                                   href={src.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E1D6] bg-[#FAF9F5] px-2.5 py-1 text-xs text-[#4A4843] transition hover:border-[#D97757] hover:text-[#141413]"
+                                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A4843] transition hover:text-[#BC5E3F]"
                                 >
                                   <span>{src.title}</span>
                                   <ExternalLink className="h-3 w-3 text-[#8A877F]" />

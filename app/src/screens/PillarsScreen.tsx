@@ -134,15 +134,12 @@ export function PillarsScreen({
                   <p className="mt-0.5 text-xs text-[#6B6963]">{pillar.description}</p>
                 </div>
 
-                <div className="space-y-3">
+                <div className="divide-y divide-[#E8E4DA] border-t border-[#E8E4DA]">
                   {pillar.questions.map((q) => (
-                    <article
-                      key={q.id}
-                      className="rounded-xl border border-[#E5E1D6] bg-white p-5 shadow-2xs"
-                    >
+                    <article key={q.id} className="py-6">
                       <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-[#6B6963]">
+                          <span className="font-mono text-xs font-semibold text-[#8A877F]">
                             {q.code}
                           </span>
                           <span className="text-xs text-[#8A877F]">{q.phase}</span>
@@ -157,18 +154,18 @@ export function PillarsScreen({
                         </button>
                       </div>
 
-                      <h3 className="font-editorial mb-1.5 text-base font-bold text-[#141413]">
+                      <h3 className="font-editorial mb-1.5 text-lg font-bold text-[#141413]">
                         {q.title}
                       </h3>
-                      <p className="mb-4 text-xs leading-relaxed text-[#5E5D59]">{q.description}</p>
+                      <p className="mb-4 text-sm leading-relaxed text-[#5E5D59]">{q.description}</p>
 
-                      <ul className="space-y-2 border-t border-[#F2EFE8] pt-3">
+                      <ul className="space-y-2.5 pl-1">
                         {q.choices.map((c, idx) => (
                           <li key={c.id} className="flex items-start gap-2.5 text-xs">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A877F]" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9E998D]" />
                             <div>
                               <span className="font-medium text-[#141413]">
-                                <span className="mr-1 font-mono text-[11px] text-[#8A877F]">
+                                <span className="mr-1.5 font-mono text-[11px] text-[#8A877F]">
                                   BP{idx + 1}
                                 </span>
                                 {c.title}

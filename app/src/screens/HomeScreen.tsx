@@ -85,26 +85,26 @@ export function HomeScreen({
                 key={pillar.id}
                 type="button"
                 onClick={() => onBrowsePillar(pillar.id)}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E5E1D6] bg-white p-5 text-left shadow-2xs transition hover:border-[#D97757] hover:shadow-sm"
+                className="group flex flex-col justify-between rounded-xl bg-[#F3F0E8]/85 p-6 text-left transition hover:bg-[#ECE8DE]"
               >
                 <div>
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-3 flex items-center justify-between">
                     <span className="font-mono text-xs font-semibold text-[#BC5E3F]">
-                      Pillar 0{idx + 1}
+                      0{idx + 1}
                     </span>
                     <span className="text-[11px] text-[#8A877F]">
                       {ps.answered > 0 ? `${ps.answered}/${ps.total} done` : `${ps.total} questions`}
                     </span>
                   </div>
-                  <h3 className="font-editorial mb-2 text-lg font-bold leading-snug text-[#141413] group-hover:text-[#BC5E3F]">
+                  <h3 className="font-editorial mb-2 text-lg font-bold leading-snug text-[#141413]">
                     {pillar.name}
                   </h3>
-                  <p className="text-xs leading-relaxed text-[#6B6963]">{pillar.description}</p>
+                  <p className="text-xs leading-relaxed text-[#5E5D59]">{pillar.description}</p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#F2EFE8] pt-3 text-xs font-medium text-[#4A4843]">
-                  <span>Open pillar</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#8A877F] transition group-hover:translate-x-0.5 group-hover:text-[#D97757]" />
+                <div className="mt-6 flex items-center gap-1.5 text-xs font-medium text-[#4A4843] group-hover:text-[#BC5E3F]">
+                  <span>Read pillar</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </div>
               </button>
             );
@@ -113,11 +113,11 @@ export function HomeScreen({
       </section>
 
       {/* How a Review Works */}
-      <section className="mb-14 rounded-2xl border border-[#E5E1D6] bg-white p-7 sm:p-8">
-        <h2 className="font-editorial mb-5 text-xl font-bold text-[#141413]">
+      <section className="mb-14 border-t border-[#E6E2D8] pt-10">
+        <h2 className="font-editorial mb-6 text-xl font-bold text-[#141413]">
           How to run a review with a client
         </h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div>
             <div className="mb-1.5 font-mono text-xs font-semibold text-[#BC5E3F]">Step 1</div>
             <h3 className="mb-1 text-sm font-semibold text-[#141413]">Jump into the questions</h3>
@@ -146,18 +146,18 @@ export function HomeScreen({
       </section>
 
       {/* Source Articles */}
-      <section>
-        <h2 className="mb-3 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
+      <section className="border-t border-[#E6E2D8] pt-8">
+        <h2 className="mb-4 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
           Based on Anthropic engineering guides
         </h2>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
           {Object.entries(SOURCE_META).map(([slug, src]) => (
             <a
               key={slug}
               href={src.url}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E1D6] bg-white px-4 py-3 text-xs font-medium text-[#141413] transition hover:border-[#D97757]"
+              className="flex items-center justify-between gap-3 py-3 text-sm font-medium text-[#141413] transition hover:text-[#BC5E3F]"
             >
               <span>{src.title}</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8A877F]" />

@@ -107,6 +107,7 @@ export function GuidanceScreen({ onJumpToQuestion }: GuidanceScreenProps) {
                   <h2 className="font-editorial text-2xl font-semibold tracking-tight text-ink">
                     {pillar.name}
                   </h2>
+                  <p className="mt-1 text-sm text-text-2">{pillar.description}</p>
                 </div>
 
                 <div className="divide-y divide-line border-t border-line">

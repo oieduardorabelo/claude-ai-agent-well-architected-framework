@@ -54,12 +54,10 @@ export function DiscoveryScreen({
   const [notesOpen, setNotesOpen] = useState<boolean>(false);
   const [guidanceOpen, setGuidanceOpen] = useState<boolean>(false);
 
-  // Keep active pillar expanded in the left rail when navigating
   useEffect(() => {
     setExpandedPillarId(pillar.id);
   }, [pillar.id]);
 
-  // Show notes automatically only if the question already has notes/owner
   useEffect(() => {
     setNotesOpen(Boolean(ans.notes || ans.owner));
   }, [question.id]);
@@ -78,7 +76,6 @@ export function DiscoveryScreen({
     }
   };
 
-  // Subtle keyboard navigation (Alt + Left/Right)
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.altKey && e.key === 'ArrowRight') {
@@ -96,26 +93,24 @@ export function DiscoveryScreen({
   const pct = Math.round((stats.answered / stats.total) * 100);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-57px)] max-w-[1380px]">
-      {/* Quiet Left Pillar Rail */}
-      <aside className="no-print hidden w-68 shrink-0 border-r border-[#E6E2D8] bg-[#F6F4EE]/70 px-4 py-6 lg:block">
-        {/* Minimal progress bar */}
+    <div className="mx-auto flex min-h-[calc(100vh-108px)] max-w-[1380px]">
+      {/* Sunken Left Pillar Rail */}
+      <aside className="no-print hidden w-72 shrink-0 border-r border-line-strong bg-sunken px-4 py-6 lg:block">
         <div className="mb-6 px-2">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[#6B6963]">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-text-2">
             <span>Progress</span>
-            <span>
-              {stats.answered} / {stats.total} ({pct}%)
+            <span className="tabular font-mono">
+              {stats.answered}/{stats.total} ({pct}%)
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[#E5E1D6]">
+          <div className="h-2 overflow-hidden rounded-full bg-hover">
             <div
-              className="h-full rounded-full bg-[#D97757] transition-all duration-300"
+              className="h-full rounded-full bg-clay transition-all duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>
         </div>
 
-        {/* Clean 6-pillar accordion */}
         <nav className="space-y-1">
           {LENS.pillars.map((p, pIdx) => {
             const isExpanded = expandedPillarId === p.id;
@@ -127,29 +122,29 @@ export function DiscoveryScreen({
                 <button
                   type="button"
                   onClick={() => setExpandedPillarId(isExpanded ? '' : p.id)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${
                     isCurrentPillar
-                      ? 'bg-white font-semibold text-[#141413] shadow-2xs'
-                      : 'font-medium text-[#4A4843] hover:bg-[#EFECE3]'
+                      ? 'border border-line-strong bg-surface font-semibold text-ink shadow-xs'
+                      : 'border border-transparent font-medium text-text-2 hover:bg-hover hover:text-ink'
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     {isExpanded ? (
-                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#8A877F]" />
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-3" />
                     ) : (
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#8A877F]" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-text-3" />
                     )}
                     <span className="truncate">
                       {pIdx + 1}. {p.name}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[11px] text-[#8A877F]">
+                  <span className="tabular shrink-0 font-mono text-xs text-text-3">
                     {ps.answered}/{ps.total}
                   </span>
                 </button>
 
                 {isExpanded && (
-                  <div className="mt-1 mb-2 space-y-0.5 pl-4">
+                  <div className="mt-1 mb-2 space-y-0.5 pl-3">
                     {p.questions.map((q) => {
                       const qRisk = evaluateQuestionRisk(q, state.answers[q.id]);
                       const isActive = q.id === question.id;
@@ -158,14 +153,14 @@ export function DiscoveryScreen({
                           key={q.id}
                           type="button"
                           onClick={() => onSelectQuestion(q.id)}
-                          className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition ${
+                          className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] transition ${
                             isActive
-                              ? 'bg-[#FBF0EC] font-medium text-[#141413]'
-                              : 'text-[#6B6963] hover:bg-[#EFECE3]/70 hover:text-[#141413]'
+                              ? 'border border-clay/40 bg-clay-tint font-semibold text-ink'
+                              : 'border border-transparent text-text-2 hover:bg-hover hover:text-ink'
                           }`}
                         >
                           <RiskDot risk={qRisk} />
-                          <span className="font-mono text-[11px] text-[#8A877F]">{q.code}</span>
+                          <span className="font-mono text-xs text-text-3">{q.code}</span>
                           <span className="truncate">{q.title}</span>
                         </button>
                       );
@@ -178,59 +173,57 @@ export function DiscoveryScreen({
         </nav>
       </aside>
 
-      {/* Calm, Focused Question Canvas */}
-      <main className="flex flex-1 flex-col px-6 py-6 sm:px-12 sm:py-8">
-        <div className="mx-auto w-full max-w-[740px]">
+      {/* Focused Question Canvas */}
+      <main className="flex flex-1 flex-col px-6 py-7 sm:px-12 sm:py-9">
+        <div className="mx-auto w-full max-w-[760px]">
           {/* Top Question Stepper */}
-          <div className="no-print mb-6 flex items-center justify-between border-b border-[#E6E2D8] pb-4">
+          <div className="no-print mb-7 flex items-center justify-between border-b border-line pb-4">
             <button
               type="button"
               onClick={goPrev}
               disabled={currentIdx === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD7CA] bg-white px-3.5 py-1.5 text-xs font-medium text-[#141413] transition hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-4 text-[13px] font-semibold text-ink shadow-xs transition hover:border-control disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               Previous
             </button>
 
-            <span className="text-xs text-[#8A877F]">
+            <span className="tabular font-mono text-xs font-medium text-text-3">
               Question {currentIdx + 1} of {ALL_QUESTIONS.length}
             </span>
 
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#2C2B29]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-semibold text-white shadow-xs transition hover:bg-ink-hover"
             >
               <span>
                 {currentIdx === ALL_QUESTIONS.length - 1 ? 'View Summary' : 'Next Question'}
               </span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Quiet Question Header */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#7C7A74]">
-              <span className="font-medium text-[#BC5E3F]">
+          {/* Question Header */}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-text-3">
+              <span className="font-semibold text-clay-text">
                 Pillar {pillarIndex + 1}: {pillar.name}
               </span>
-              <span className="font-mono text-[#8A877F]">({question.code})</span>
+              <span className="font-mono font-medium">({question.code})</span>
               <span>{question.phase}</span>
             </div>
             <RiskPill risk={risk} />
           </div>
 
           {/* Question Title & Intent */}
-          <h1 className="font-editorial mb-3 text-2xl font-bold leading-snug tracking-tight text-[#141413] sm:text-[28px]">
+          <h1 className="font-editorial mb-3 text-[26px] font-semibold leading-[1.25] tracking-tight text-ink sm:text-[30px]">
             {question.title}
           </h1>
-          <p className="mb-8 text-[14.5px] leading-relaxed text-[#5E5D59]">
-            {question.description}
-          </p>
+          <p className="mb-7 text-[15px] leading-[1.6] text-text-2">{question.description}</p>
 
-          {/* Spacious, Clean Best-Practice Choices */}
-          <div className="space-y-2.5">
+          {/* Raised White Best-Practice Choices */}
+          <div className="space-y-3">
             {question.choices.map((c, idx) => {
               const checked = ans.checked.includes(c.id);
               return (
@@ -238,43 +231,47 @@ export function DiscoveryScreen({
                   key={c.id}
                   type="button"
                   onClick={() => onToggleChoice(question.id, c.id)}
-                  className={`group flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition ${
+                  className={`group flex w-full items-start gap-3.5 rounded-xl border px-4 py-4 text-left transition ${
                     checked
-                      ? 'border-[#1E7E4E]/40 bg-[#EDF7F1]/70'
-                      : 'border-[#E5E1D6] bg-white hover:border-[#CFC9BA]'
+                      ? 'border-[1.5px] border-success bg-success-bg shadow-xs'
+                      : 'border-line-strong bg-surface shadow-xs hover:border-control hover:shadow-sm'
                   }`}
                 >
                   <span
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                    className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition ${
                       checked
-                        ? 'border-[#1E7E4E] bg-[#1E7E4E] text-white'
-                        : 'border-[#CFC9BA] bg-[#FAF9F5] group-hover:border-[#9E998D]'
+                        ? 'border-success bg-success text-white'
+                        : 'border-control bg-surface group-hover:border-ink'
                     }`}
                   >
-                    {checked && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+                    {checked && <Check className="h-3.5 w-3.5 stroke-[2.75]" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-[#141413]">
-                      <span className="mr-1.5 font-mono text-xs text-[#8A877F]">BP{idx + 1}</span>
+                    <div className="text-[14.5px] font-semibold leading-snug text-ink">
+                      <span className="mr-2 font-mono text-xs font-medium text-text-3">
+                        BP{idx + 1}
+                      </span>
                       {c.title}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#6B6963]">{c.description}</p>
+                    <p className="mt-1 text-[13.5px] leading-[1.55] text-text-2">
+                      {c.description}
+                    </p>
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Quiet Secondary Controls (Progressive Disclosure) */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECE8DD] pt-5">
+          {/* Clear Secondary Controls */}
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => onToggleNone(question.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-[13px] font-medium shadow-xs transition ${
                   ans.none
-                    ? 'border-[#F4C7C2] bg-[#FDF2F0] text-[#B42318]'
-                    : 'border-[#E5E1D6] bg-white text-[#5E5D59] hover:bg-[#F4F2EC]'
+                    ? 'border-danger bg-danger-bg font-semibold text-danger'
+                    : 'border-line-strong bg-surface text-ink hover:border-control'
                 }`}
               >
                 <Ban className="h-3.5 w-3.5" />
@@ -284,10 +281,10 @@ export function DiscoveryScreen({
               <button
                 type="button"
                 onClick={() => onToggleNa(question.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-[13px] font-medium shadow-xs transition ${
                   ans.na
-                    ? 'border-[#CFC9BA] bg-[#EFECE3] text-[#141413]'
-                    : 'border-[#E5E1D6] bg-white text-[#5E5D59] hover:bg-[#F4F2EC]'
+                    ? 'border-ink bg-sunken font-semibold text-ink'
+                    : 'border-line-strong bg-surface text-ink hover:border-control'
                 }`}
               >
                 <MinusCircle className="h-3.5 w-3.5" />
@@ -295,36 +292,32 @@ export function DiscoveryScreen({
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
               <button
                 type="button"
                 onClick={() => setNotesOpen((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                  notesOpen || ans.notes || ans.owner
-                    ? 'border-[#DCD7CA] bg-[#F4F2EC] text-[#141413]'
-                    : 'border-transparent text-[#6B6963] hover:bg-[#EFECE3] hover:text-[#141413]'
-                }`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink shadow-xs transition hover:border-control"
               >
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>{ans.notes || ans.owner ? 'Notes (1)' : 'Add Notes'}</span>
+                <MessageSquare className="h-3.5 w-3.5 text-text-2" />
+                <span>{ans.notes || ans.owner ? 'Edit Notes' : 'Add Notes'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setGuidanceOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-[#BC5E3F] transition hover:bg-[#FBF0EC]"
+                className="inline-flex h-9 items-center gap-1.5 text-[13.5px] font-semibold text-clay-text underline decoration-clay-text/40 underline-offset-4 transition hover:decoration-clay-text"
               >
-                <BookOpen className="h-3.5 w-3.5" />
+                <BookOpen className="h-4 w-4" />
                 <span>Field Guidance</span>
               </button>
             </div>
           </div>
 
-          {/* Expandable Client Notes & Owner (only when opened) */}
+          {/* Expandable Client Notes & Owner */}
           {notesOpen && (
-            <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[#E5E1D6] bg-white p-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-line-strong bg-surface p-4 shadow-xs sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-medium text-[#6B6963]">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Client Discovery Notes &amp; Evidence
                 </label>
                 <textarea
@@ -332,11 +325,11 @@ export function DiscoveryScreen({
                   value={ans.notes}
                   onChange={(e) => onUpdateNote(question.id, 'notes', e.target.value)}
                   placeholder="Capture current state, constraints, or why N/A..."
-                  className="w-full resize-y rounded-lg border border-[#DCD7CA] bg-[#FAF9F5] px-3 py-2 text-xs text-[#141413] placeholder:text-[#A39F96] focus:border-[#D97757] focus:bg-white focus:outline-none"
+                  className="w-full resize-y rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-placeholder"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#6B6963]">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Action Owner
                 </label>
                 <input
@@ -344,7 +337,7 @@ export function DiscoveryScreen({
                   value={ans.owner}
                   onChange={(e) => onUpdateNote(question.id, 'owner', e.target.value)}
                   placeholder="e.g., Security Lead"
-                  className="w-full rounded-lg border border-[#DCD7CA] bg-[#FAF9F5] px-3 py-2 text-xs text-[#141413] placeholder:text-[#A39F96] focus:border-[#D97757] focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-placeholder"
                 />
               </div>
             </div>

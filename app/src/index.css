@@ -1,20 +1,79 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-serif: "Iowan Old Style", "Georgia", "Times New Roman", serif;
-  }
+@theme {
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* 3-level surface system */
+  --color-canvas: #FAF9F5;
+  --color-surface: #FFFFFF;
+  --color-sunken: #F0EEE6;
+  --color-hover: #E8E5DB;
+
+  /* Borders & interactive control edges */
+  --color-line: #E3DFD4;
+  --color-line-strong: #C9C3B4;
+  --color-control: #8A8375;
+
+  /* Ink & accessible text hierarchy (all >= 4.5:1 on canvas/surface) */
+  --color-ink: #141413;
+  --color-ink-hover: #2C2B29;
+  --color-text-2: #4A4843;
+  --color-text-3: #66635D;
+  --color-placeholder: #7A766E;
+
+  /* Brand clay accent */
+  --color-clay: #D97757;
+  --color-clay-text: #A3502F;
+  --color-clay-tint: #FBEEE8;
+
+  /* Semantic status */
+  --color-success: #1E7E4E;
+  --color-success-bg: #E6F2EA;
+  --color-warn: #9A5506;
+  --color-warn-bg: #FBF1DE;
+  --color-danger: #B42318;
+  --color-danger-bg: #FCEDEB;
+}
+
+@layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #FAF9F5;
-    color: #141413;
+    font-feature-settings: "cv11", "ss01";
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary {
+    transition-duration: 150ms;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 2px;
   }
 }
 
 .font-editorial {
   font-family: var(--font-serif);
+  font-variation-settings: "opsz" 32;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 @media print {

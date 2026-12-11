@@ -73,24 +73,20 @@ export function SummaryScreen({
   }
 
   const bannerStyles = {
-    neutral: 'bg-[#F2EFE8] text-[#141413]',
-    high: 'bg-[#F9ECEA] text-[#141413]',
-    med: 'bg-[#FBF3E4] text-[#141413]',
-    ok: 'bg-[#EAF5EE] text-[#141413]',
+    neutral: 'bg-sunken border-line-strong text-ink',
+    high: 'bg-danger-bg border-[#EABAB5] text-ink',
+    med: 'bg-warn-bg border-[#EBCB8E] text-ink',
+    ok: 'bg-success-bg border-[#AAD7BC] text-ink',
   }[gateTone];
 
   const BannerIcon =
-    gateTone === 'high'
-      ? AlertCircle
-      : gateTone === 'ok'
-        ? CheckCircle2
-        : Clock;
+    gateTone === 'high' ? AlertCircle : gateTone === 'ok' ? CheckCircle2 : Clock;
 
   const iconColor = {
-    neutral: 'text-[#6B6963]',
-    high: 'text-[#B42318]',
-    med: 'text-[#B45309]',
-    ok: 'text-[#1E7E4E]',
+    neutral: 'text-text-2',
+    high: 'text-danger',
+    med: 'text-warn',
+    ok: 'text-success',
   }[gateTone];
 
   const m = state.meta;
@@ -98,16 +94,22 @@ export function SummaryScreen({
   return (
     <div className="mx-auto max-w-4xl px-6 py-12">
       {/* Editorial Header */}
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#E6E2D8] pb-6">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="mb-1.5 text-xs font-medium tracking-wider text-[#BC5E3F] uppercase">
+          <p className="mb-1.5 text-xs font-semibold tracking-wider text-clay-text uppercase">
             Executive Readout
           </p>
-          <h1 className="font-editorial text-3xl font-bold tracking-tight text-[#141413]">
+          <h1 className="font-editorial text-[32px] font-semibold leading-tight tracking-tight text-ink">
             {m.workload || 'Claude AI Agent Well-Architected Framework'}
           </h1>
-          <p className="mt-1.5 text-xs text-[#6B6963]">
-            {[m.client, m.type !== 'Not decided yet' ? m.type : '', m.stage, m.dri ? `Owner: ${m.dri}` : '', m.date]
+          <p className="mt-1.5 text-xs font-medium text-text-3">
+            {[
+              m.client,
+              m.type !== 'Not decided yet' ? m.type : '',
+              m.stage,
+              m.dri ? `Owner: ${m.dri}` : '',
+              m.date,
+            ]
               .filter(Boolean)
               .join('  /  ')}
           </p>
@@ -117,23 +119,23 @@ export function SummaryScreen({
           <button
             type="button"
             onClick={onOpenSessionDetails}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2EFE8] px-3 py-2 text-xs font-medium text-[#141413] transition hover:bg-[#E8E4DA]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-xs transition hover:border-control"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#6B6963]" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-text-2" />
             Session details
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2EFE8] px-3.5 py-2 text-xs font-medium text-[#141413] transition hover:bg-[#E8E4DA]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-xs transition hover:border-control"
           >
-            <Printer className="h-3.5 w-3.5 text-[#6B6963]" />
+            <Printer className="h-3.5 w-3.5 text-text-2" />
             Print / PDF
           </button>
           <button
             type="button"
             onClick={onExportMarkdown}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#2C2B29]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-semibold text-white shadow-xs transition hover:bg-ink-hover"
           >
             <FileText className="h-3.5 w-3.5" />
             Export Report (.md)
@@ -141,83 +143,79 @@ export function SummaryScreen({
         </div>
       </div>
 
-      {/* Unified Stat Strip (no floating boxes) */}
-      <div className="mb-8 grid grid-cols-2 divide-y divide-[#E6E2D8] border-b border-[#E6E2D8] pb-8 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      {/* Unified Stat Strip */}
+      <div className="mb-8 grid grid-cols-2 divide-y divide-line border-b border-line pb-8 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="py-2 sm:pr-6">
-          <div className="text-[11px] font-medium tracking-wider text-[#7C7A74] uppercase">
-            Readiness
-          </div>
-          <div className="font-editorial mt-1 text-4xl font-bold tracking-tight text-[#141413]">
+          <div className="text-xs font-semibold tracking-wider text-text-3 uppercase">Readiness</div>
+          <div className="font-editorial tabular mt-1 text-4xl font-semibold tracking-tight text-ink">
             {stats.readinessPct}%
           </div>
-          <div className="mt-1 text-xs text-[#6B6963]">
+          <div className="tabular mt-1 text-xs text-text-2">
             {stats.answered} of {stats.total} reviewed
           </div>
         </div>
         <div className="py-2 sm:px-6">
-          <div className="text-[11px] font-medium tracking-wider text-[#7C7A74] uppercase">
-            High Risk
-          </div>
-          <div className="font-editorial mt-1 text-4xl font-bold tracking-tight text-[#C53929]">
+          <div className="text-xs font-semibold tracking-wider text-text-3 uppercase">High Risk</div>
+          <div className="font-editorial tabular mt-1 text-4xl font-semibold tracking-tight text-danger">
             {stats.high}
           </div>
-          <div className="mt-1 text-xs text-[#6B6963]">Gate blockers</div>
+          <div className="mt-1 text-xs text-text-2">Gate blockers</div>
         </div>
         <div className="py-2 sm:px-6">
-          <div className="text-[11px] font-medium tracking-wider text-[#7C7A74] uppercase">
+          <div className="text-xs font-semibold tracking-wider text-text-3 uppercase">
             Medium Risk
           </div>
-          <div className="font-editorial mt-1 text-4xl font-bold tracking-tight text-[#B45309]">
+          <div className="font-editorial tabular mt-1 text-4xl font-semibold tracking-tight text-warn">
             {stats.med}
           </div>
-          <div className="mt-1 text-xs text-[#6B6963]">Backlog items</div>
+          <div className="mt-1 text-xs text-text-2">Backlog items</div>
         </div>
         <div className="py-2 sm:pl-6">
-          <div className="text-[11px] font-medium tracking-wider text-[#7C7A74] uppercase">
-            Passing
-          </div>
-          <div className="font-editorial mt-1 text-4xl font-bold tracking-tight text-[#1E7E4E]">
+          <div className="text-xs font-semibold tracking-wider text-text-3 uppercase">Passing</div>
+          <div className="font-editorial tabular mt-1 text-4xl font-semibold tracking-tight text-success">
             {stats.ok}
           </div>
-          <div className="mt-1 text-xs text-[#6B6963]">{stats.na} marked N/A</div>
+          <div className="tabular mt-1 text-xs text-text-2">{stats.na} marked N/A</div>
         </div>
       </div>
 
-      {/* Clean Tonal Recommendation Banner (no thick left border) */}
-      <div className={`mb-12 flex items-start gap-3.5 rounded-xl px-5 py-4 ${bannerStyles}`}>
+      {/* Clean Tonal Recommendation Banner */}
+      <div className={`mb-12 flex items-start gap-3.5 rounded-xl border px-5 py-4 ${bannerStyles}`}>
         <BannerIcon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
         <div>
-          <h2 className="font-editorial text-lg font-bold text-[#141413]">{gateTitle}</h2>
-          <p className="mt-0.5 text-sm leading-relaxed text-[#4A4843]">{gateBody}</p>
+          <h2 className="font-editorial text-lg font-semibold text-ink">{gateTitle}</h2>
+          <p className="mt-0.5 text-sm leading-relaxed text-text-2">{gateBody}</p>
         </div>
       </div>
 
-      {/* Open Pillar Health Section */}
+      {/* Pillar Health */}
       <section className="mb-12">
-        <h2 className="font-editorial mb-4 text-xl font-bold text-[#141413]">Pillar Health</h2>
-        <div className="divide-y divide-[#E8E4DA] border-t border-b border-[#E8E4DA]">
+        <h2 className="font-editorial mb-4 text-2xl font-semibold tracking-tight text-ink">
+          Pillar Health
+        </h2>
+        <div className="divide-y divide-line border-t border-b border-line">
           {LENS.pillars.map((p, idx) => {
             const ps = stats.byPillar[p.id];
             return (
               <div
                 key={p.id}
-                className="grid grid-cols-1 items-center gap-3 py-3.5 sm:grid-cols-[240px_1fr_140px]"
+                className="grid grid-cols-1 items-center gap-3 py-3.5 sm:grid-cols-[260px_1fr_150px]"
               >
                 <button
                   type="button"
                   onClick={() => onJumpToQuestion(p.questions[0].id)}
-                  className="text-left text-sm font-medium text-[#141413] transition hover:text-[#BC5E3F]"
+                  className="text-left text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 transition hover:text-clay-text hover:decoration-clay-text"
                 >
-                  <span className="mr-2 font-mono text-xs text-[#8A877F]">0{idx + 1}</span>
+                  <span className="mr-2 font-mono text-xs font-medium text-text-3">0{idx + 1}</span>
                   {p.name}
                 </button>
-                <div className="flex h-1.5 overflow-hidden rounded-full bg-[#EAE6DC]">
-                  <div className="bg-[#1E7E4E]" style={{ width: `${(ps.ok / ps.total) * 100}%` }} />
-                  <div className="bg-[#D97706]" style={{ width: `${(ps.med / ps.total) * 100}%` }} />
-                  <div className="bg-[#C53929]" style={{ width: `${(ps.high / ps.total) * 100}%` }} />
-                  <div className="bg-[#C4C0B6]" style={{ width: `${(ps.na / ps.total) * 100}%` }} />
+                <div className="flex h-2 overflow-hidden rounded-full bg-sunken">
+                  <div className="bg-success" style={{ width: `${(ps.ok / ps.total) * 100}%` }} />
+                  <div className="bg-[#C96B07]" style={{ width: `${(ps.med / ps.total) * 100}%` }} />
+                  <div className="bg-danger" style={{ width: `${(ps.high / ps.total) * 100}%` }} />
+                  <div className="bg-line-strong" style={{ width: `${(ps.na / ps.total) * 100}%` }} />
                 </div>
-                <div className="text-right text-xs text-[#6B6963]">
+                <div className="tabular text-right font-mono text-xs text-text-2">
                   {ps.high} high, {ps.med} med, {ps.ok} ok
                 </div>
               </div>
@@ -226,11 +224,13 @@ export function SummaryScreen({
         </div>
       </section>
 
-      {/* Open Remediation Backlog Section */}
+      {/* Remediation Backlog */}
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-editorial text-xl font-bold text-[#141413]">Remediation Backlog</h2>
-          <div className="no-print flex items-center gap-1 rounded-lg bg-[#F2EFE8] p-1 text-xs font-medium">
+          <h2 className="font-editorial text-2xl font-semibold tracking-tight text-ink">
+            Remediation Backlog
+          </h2>
+          <div className="no-print flex items-center gap-1 rounded-lg border border-line-strong bg-sunken p-1 text-[13px] font-medium">
             {(
               [
                 { id: 'HIGH_RISK', label: `High Risk (${highItems.length})` },
@@ -242,8 +242,10 @@ export function SummaryScreen({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`rounded-md px-3 py-1 transition ${
-                  tab === t.id ? 'bg-white text-[#141413] shadow-2xs' : 'text-[#6B6963] hover:text-[#141413]'
+                className={`tabular rounded-md px-3 py-1 transition ${
+                  tab === t.id
+                    ? 'border border-line-strong bg-surface font-semibold text-ink shadow-xs'
+                    : 'border border-transparent text-text-2 hover:bg-hover hover:text-ink'
                 }`}
               >
                 {t.label}
@@ -253,21 +255,21 @@ export function SummaryScreen({
         </div>
 
         {visibleItems.length === 0 ? (
-          <p className="border-t border-[#E8E4DA] py-10 text-center text-sm text-[#8A877F]">
+          <p className="border-t border-line py-10 text-center text-sm text-text-3">
             No items in this category yet.
           </p>
         ) : (
-          <div className="divide-y divide-[#E8E4DA] border-t border-[#E8E4DA]">
+          <div className="divide-y divide-line border-t border-line">
             {visibleItems.map(({ pillar, question, risk, ans }) => {
               const unmet = question.choices.filter((c) => !ans.checked.includes(c.id));
               return (
                 <div key={question.id} className="py-5">
                   <div className="mb-1.5 flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-xs font-semibold text-[#8A877F]">
+                      <span className="font-mono text-xs font-semibold text-text-3">
                         {question.code}
                       </span>
-                      <span className="font-editorial text-base font-bold text-[#141413]">
+                      <span className="font-editorial text-lg font-semibold text-ink">
                         {question.title}
                       </span>
                     </div>
@@ -276,36 +278,36 @@ export function SummaryScreen({
                       <button
                         type="button"
                         onClick={() => onJumpToQuestion(question.id)}
-                        className="no-print inline-flex items-center gap-0.5 text-xs font-medium text-[#BC5E3F] hover:underline"
+                        className="no-print inline-flex items-center gap-0.5 text-[13px] font-semibold text-clay-text underline decoration-clay-text/40 underline-offset-4 hover:decoration-clay-text"
                       >
                         Edit
-                        <ArrowUpRight className="h-3 w-3" />
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  <p className="mb-2.5 text-xs text-[#7C7A74]">
+                  <p className="mb-2.5 text-xs font-medium text-text-3">
                     {pillar.name}, {question.phase}
                     {ans.owner ? `, Owner: ${ans.owner}` : ''}
                   </p>
 
                   {(risk === 'HIGH_RISK' || risk === 'MEDIUM_RISK') && (
-                    <p className="text-sm leading-relaxed text-[#3D3C38]">
-                      <strong className="font-semibold text-[#141413]">Action: </strong>
+                    <p className="text-[14.5px] leading-relaxed text-text-2">
+                      <strong className="font-semibold text-ink">Action: </strong>
                       {question.improvementPlan}
                     </p>
                   )}
 
                   {(risk === 'HIGH_RISK' || risk === 'MEDIUM_RISK') && unmet.length > 0 && (
-                    <p className="mt-2 text-xs text-[#6B6963]">
-                      <strong className="font-medium text-[#4A4843]">Missing items: </strong>
+                    <p className="mt-2 text-[13px] text-text-2">
+                      <strong className="font-semibold text-ink">Missing items: </strong>
                       {unmet.map((u) => u.title).join(', ')}
                     </p>
                   )}
 
                   {ans.notes && (
-                    <p className="mt-2.5 rounded-lg bg-[#F4F1EA] px-3.5 py-2.5 text-xs text-[#4A4843]">
-                      <span className="font-medium text-[#141413]">Notes: </span>
+                    <p className="mt-3 rounded-lg border border-line bg-sunken px-3.5 py-2.5 text-[13px] text-text-2">
+                      <span className="font-semibold text-ink">Notes: </span>
                       {ans.notes}
                     </p>
                   )}

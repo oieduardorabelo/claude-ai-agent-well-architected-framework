@@ -14,23 +14,21 @@ export function GuidanceDrawer({ question, open, onClose }: GuidanceDrawerProps)
 
   return (
     <div className="no-print fixed inset-0 z-40 flex justify-end">
-      {/* Subtle backdrop */}
       <div
-        className="fixed inset-0 bg-[#141413]/20 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 bg-ink/25 backdrop-blur-[1px] transition-opacity"
         onClick={onClose}
       />
 
-      {/* Slide-over panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E5E1D6] bg-[#FAF9F5] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E5E1D6] px-6 py-4">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
-            <BookOpen className="h-3.5 w-3.5 text-[#D97757]" />
+      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line-strong bg-canvas shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line-strong px-6 py-4">
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-text-2 uppercase">
+            <BookOpen className="h-4 w-4 text-clay-text" />
             <span>Field Guidance ({question.code})</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#6B6963] hover:bg-[#EFECE3] hover:text-[#141413]"
+            className="rounded-md p-1.5 text-text-2 hover:bg-hover hover:text-ink"
             aria-label="Close guidance"
           >
             <X className="h-4 w-4" />
@@ -38,29 +36,27 @@ export function GuidanceDrawer({ question, open, onClose }: GuidanceDrawerProps)
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
-          {/* Improvement Plan */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
+            <h3 className="mb-2 text-xs font-semibold tracking-wider text-text-3 uppercase">
               Recommended Improvement Plan
             </h3>
-            <p className="rounded-xl border border-[#E5E1D6] bg-white p-4 text-sm leading-relaxed text-[#141413]">
+            <p className="rounded-xl border border-line-strong bg-surface p-4 text-[14.5px] leading-relaxed text-ink shadow-xs">
               {question.improvementPlan}
             </p>
           </section>
 
-          {/* Risk Evaluation Rules */}
           <section>
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-text-3 uppercase">
               <ShieldAlert className="h-3.5 w-3.5" />
               <span>Risk Evaluation Rules</span>
             </div>
-            <div className="space-y-2 rounded-xl border border-[#E5E1D6] bg-white p-4">
+            <div className="space-y-2.5 rounded-xl border border-line-strong bg-surface p-4 shadow-xs">
               {question.riskRules.map((rule, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start justify-between gap-3 border-b border-[#F2EFE8] pb-2 last:border-b-0 last:pb-0"
+                  className="flex items-start justify-between gap-3 border-b border-line pb-2.5 last:border-b-0 last:pb-0"
                 >
-                  <span className="font-mono text-xs text-[#4A4843]">
+                  <span className="font-mono text-xs text-text-2">
                     {formatRuleCondition(rule.condition, question)}
                   </span>
                   <RiskPill risk={rule.risk} />
@@ -69,9 +65,8 @@ export function GuidanceDrawer({ question, open, onClose }: GuidanceDrawerProps)
             </div>
           </section>
 
-          {/* Grounded Sources */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
+            <h3 className="mb-2 text-xs font-semibold tracking-wider text-text-3 uppercase">
               Anthropic Source Articles
             </h3>
             <div className="space-y-2">
@@ -84,10 +79,10 @@ export function GuidanceDrawer({ question, open, onClose }: GuidanceDrawerProps)
                     href={src.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E1D6] bg-white px-4 py-3 text-xs font-medium text-[#141413] transition hover:border-[#D97757]"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-line-strong bg-surface px-4 py-3 text-[13px] font-semibold text-ink shadow-xs transition hover:border-control hover:text-clay-text"
                   >
                     <span>{src.title}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8A877F]" />
+                    <ExternalLink className="h-4 w-4 shrink-0 text-text-3" />
                   </a>
                 );
               })}

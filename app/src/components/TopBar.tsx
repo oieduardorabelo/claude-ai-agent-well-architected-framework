@@ -54,27 +54,27 @@ export function TopBar({
   const inDiscoveryFlow = state.screen === 'discovery' || state.screen === 'summary';
   const hasProgress = stats.answered > 0;
   const sessionLabel =
-    [state.meta.client, state.meta.workload].filter(Boolean).join(' / ') || 'Add session details';
+    [state.meta.client, state.meta.workload].filter(Boolean).join(' / ') || 'Session details';
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#E6E2D8] bg-[#FAF9F5]/95 backdrop-blur-sm">
+    <header className="no-print sticky top-0 z-30 border-b border-line-strong bg-canvas/95 backdrop-blur-sm">
       {/* Main Navigation Row */}
-      <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 px-5">
+      <div className="mx-auto flex h-15 max-w-[1380px] items-center justify-between gap-4 px-5">
         <button
           type="button"
           onClick={() => onSetScreen('home')}
           className="flex items-center gap-2.5 rounded-lg py-1 pr-2 text-left transition hover:opacity-80"
         >
-          <span className="font-editorial flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#D97757] text-sm font-bold text-white">
+          <span className="font-editorial flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-clay text-sm font-semibold text-white">
             C
           </span>
-          <span className="hidden text-sm font-semibold tracking-tight text-[#141413] sm:inline">
-            Claude AI Agent WAF
+          <span className="hidden text-sm font-semibold tracking-tight text-ink sm:inline">
+            Claude Agent Framework
           </span>
         </button>
 
         {/* Clean Reader Navigation */}
-        <nav className="flex items-center gap-1 rounded-lg border border-[#E5E1D6] bg-[#F4F2EC] p-0.5 text-xs font-medium">
+        <nav className="flex items-center gap-1 rounded-lg border border-line-strong bg-sunken p-1 text-sm font-medium">
           {(
             [
               { id: 'home', label: 'Home' },
@@ -88,10 +88,10 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSetScreen(item.id)}
-                className={`rounded-md px-3.5 py-1.5 transition ${
+                className={`rounded-md px-3.5 py-1 text-[13px] transition ${
                   active
-                    ? 'bg-white text-[#141413] shadow-xs'
-                    : 'text-[#6B6963] hover:text-[#141413]'
+                    ? 'border border-line-strong bg-surface font-semibold text-ink shadow-xs'
+                    : 'border border-transparent text-text-2 hover:bg-hover hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -104,13 +104,13 @@ export function TopBar({
         <button
           type="button"
           onClick={onStartDiscovery}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold transition ${
             inDiscoveryFlow
-              ? 'border border-[#D97757] bg-[#FBF0EC] text-[#BC5E3F]'
-              : 'bg-[#D97757] text-white shadow-xs hover:bg-[#BC5E3F]'
+              ? 'border border-line-strong bg-surface text-ink shadow-xs hover:border-control'
+              : 'bg-ink text-white shadow-xs hover:bg-ink-hover'
           }`}
         >
-          <span>
+          <span className="tabular">
             {hasProgress ? `Discovery (${stats.answered}/${stats.total})` : 'Start discovery'}
           </span>
           {!inDiscoveryFlow && <ArrowRight className="h-3.5 w-3.5" />}
@@ -119,16 +119,16 @@ export function TopBar({
 
       {/* Discovery Workflow Sub-Bar */}
       {inDiscoveryFlow && (
-        <div className="border-t border-[#ECE8DD] bg-[#F6F4EE]/90">
-          <div className="mx-auto flex h-11 max-w-[1380px] items-center justify-between gap-4 px-5">
-            <div className="flex items-center gap-1 text-xs font-medium">
+        <div className="border-t border-line bg-sunken">
+          <div className="mx-auto flex h-12 max-w-[1380px] items-center justify-between gap-4 px-5">
+            <div className="flex items-center gap-1 text-[13px] font-medium">
               <button
                 type="button"
                 onClick={() => onSetScreen('discovery')}
-                className={`rounded-md px-2.5 py-1 transition ${
+                className={`tabular rounded-md px-3 py-1.5 transition ${
                   state.screen === 'discovery'
-                    ? 'bg-white text-[#141413] shadow-2xs'
-                    : 'text-[#6B6963] hover:text-[#141413]'
+                    ? 'border border-line-strong bg-surface font-semibold text-ink shadow-xs'
+                    : 'border border-transparent text-text-2 hover:bg-hover hover:text-ink'
                 }`}
               >
                 Questions ({stats.answered}/{stats.total})
@@ -136,10 +136,10 @@ export function TopBar({
               <button
                 type="button"
                 onClick={() => onSetScreen('summary')}
-                className={`rounded-md px-2.5 py-1 transition ${
+                className={`rounded-md px-3 py-1.5 transition ${
                   state.screen === 'summary'
-                    ? 'bg-white text-[#141413] shadow-2xs'
-                    : 'text-[#6B6963] hover:text-[#141413]'
+                    ? 'border border-line-strong bg-surface font-semibold text-ink shadow-xs'
+                    : 'border border-transparent text-text-2 hover:bg-hover hover:text-ink'
                 }`}
               >
                 Summary &amp; Export
@@ -148,18 +148,16 @@ export function TopBar({
 
             <div className="flex items-center gap-2.5">
               {savedAt && (
-                <span className="hidden text-[11px] text-[#8A877F] lg:inline">
-                  Saved {savedAt}
-                </span>
+                <span className="hidden text-xs text-text-3 lg:inline">Saved {savedAt}</span>
               )}
 
               <button
                 type="button"
                 onClick={onOpenSessionDetails}
-                className="inline-flex max-w-[220px] items-center gap-1.5 rounded-md border border-[#DCD7CA] bg-white px-2.5 py-1 text-xs font-medium text-[#4A4843] transition hover:bg-[#F4F2EC] hover:text-[#141413]"
+                className="inline-flex h-8 max-w-[220px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink shadow-xs transition hover:border-control"
                 title="Edit optional client and session details"
               >
-                <SlidersHorizontal className="h-3 w-3 shrink-0 text-[#8A877F]" />
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-text-3" />
                 <span className="truncate">{sessionLabel}</span>
               </button>
 
@@ -167,24 +165,24 @@ export function TopBar({
                 <button
                   type="button"
                   onClick={() => setExportOpen((o) => !o)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#DCD7CA] bg-white px-2.5 py-1 text-xs font-medium text-[#141413] transition hover:bg-[#F4F2EC]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink shadow-xs transition hover:border-control"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#6B6963]" />
+                  <Download className="h-3.5 w-3.5 text-text-2" />
                   <span>Export</span>
-                  <ChevronDown className="h-3 w-3 text-[#8A877F]" />
+                  <ChevronDown className="h-3.5 w-3.5 text-text-3" />
                 </button>
 
                 {exportOpen && (
-                  <div className="absolute right-0 mt-1.5 w-52 rounded-xl border border-[#E5E1D6] bg-white p-1.5 shadow-lg">
+                  <div className="absolute right-0 mt-1.5 w-56 rounded-xl border border-line-strong bg-surface p-1.5 shadow-lg">
                     <button
                       type="button"
                       onClick={() => {
                         setExportOpen(false);
                         onExportMarkdown();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-[#141413] hover:bg-[#F4F2EC]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-ink hover:bg-sunken"
                     >
-                      <FileText className="h-3.5 w-3.5 text-[#D97757]" />
+                      <FileText className="h-4 w-4 text-clay-text" />
                       Export Markdown Report
                     </button>
                     <button
@@ -193,9 +191,9 @@ export function TopBar({
                         setExportOpen(false);
                         onExportJson();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-[#141413] hover:bg-[#F4F2EC]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-ink hover:bg-sunken"
                     >
-                      <Save className="h-3.5 w-3.5 text-[#6B6963]" />
+                      <Save className="h-4 w-4 text-text-2" />
                       Save Session JSON
                     </button>
                     <button
@@ -204,9 +202,9 @@ export function TopBar({
                         setExportOpen(false);
                         fileRef.current?.click();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-[#141413] hover:bg-[#F4F2EC]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-ink hover:bg-sunken"
                     >
-                      <FolderOpen className="h-3.5 w-3.5 text-[#6B6963]" />
+                      <FolderOpen className="h-4 w-4 text-text-2" />
                       Load Session JSON
                     </button>
                     <button
@@ -216,12 +214,12 @@ export function TopBar({
                         onSetScreen('summary');
                         setTimeout(() => window.print(), 100);
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-[#141413] hover:bg-[#F4F2EC]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-ink hover:bg-sunken"
                     >
-                      <Printer className="h-3.5 w-3.5 text-[#6B6963]" />
+                      <Printer className="h-4 w-4 text-text-2" />
                       Print / Save PDF
                     </button>
-                    <div className="my-1 border-t border-[#EEEAE0]" />
+                    <div className="my-1 border-t border-line" />
                     <button
                       type="button"
                       onClick={() => {
@@ -230,9 +228,9 @@ export function TopBar({
                           onReset();
                         }
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-[#B42318] hover:bg-[#FDF2F0]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-danger hover:bg-danger-bg"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-4 w-4" />
                       Reset Discovery
                     </button>
                   </div>

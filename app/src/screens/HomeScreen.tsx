@@ -25,7 +25,7 @@ export function HomeScreen({
           Turn AI agent ideas into production systems on Claude
         </p>
         <h1 className="font-editorial mb-4 text-[40px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[48px]">
-          Claude AI Agent Well-Architected Framework (WAFR)
+          Claude AI Agent Well-Architected Framework Review (WAFR)
         </h1>
         <p className="mb-8 text-[16px] leading-[1.6] text-text-2">
           Building an agent prototype takes days, but getting it safely to production takes clear

@@ -139,7 +139,7 @@ export function buildMarkdownReport(state: DiscoveryState): string {
   const m = state.meta;
   const lines: string[] = [];
 
-  lines.push('# Claude AI Agent Well-Architected Framework: Discovery Report');
+  lines.push('# Claude AI Agent Well-Architected Framework Review: Discovery Report');
   lines.push('');
   lines.push(`- **Client / Organization:** ${m.client || 'TBD'}`);
   lines.push(`- **Agent / Workload:** ${m.workload || 'TBD'}`);

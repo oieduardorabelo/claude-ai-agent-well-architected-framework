@@ -118,7 +118,7 @@ export function SummaryScreen({
             Executive Readout
           </p>
           <h1 className="font-editorial text-[32px] font-semibold leading-tight tracking-tight text-ink">
-            {m.workload || 'Claude AI Agent Well-Architected Framework'}
+            {m.workload || 'Claude AI Agent Well-Architected Framework Review'}
           </h1>
           <p className="mt-1.5 text-xs font-medium text-text-3">
             {[

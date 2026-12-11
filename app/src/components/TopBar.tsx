@@ -66,7 +66,7 @@ export function TopBar({
           className="flex items-center gap-2.5 rounded-lg py-1 pr-2 text-left transition hover:opacity-80"
         >
           <span className="font-editorial flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-clay text-sm font-semibold text-white">
-            CC
+            C
           </span>
           <span className="hidden text-sm font-semibold tracking-tight text-ink sm:inline">
             Claude Community

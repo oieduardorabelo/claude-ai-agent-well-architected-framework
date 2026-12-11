@@ -22,10 +22,10 @@ export function HomeScreen({
       {/* Hero Callout */}
       <section className="mb-16 max-w-3xl">
         <p className="mb-3 text-xs font-semibold tracking-wider text-clay-text uppercase">
-          Claude AI Agent Well-Architected Framework
+          Turn AI agent ideas into production systems on Claude
         </p>
         <h1 className="font-editorial mb-4 text-[40px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[48px]">
-          Turn AI agent ideas into production systems on Claude
+          Claude AI Agent Well-Architected Framework (WAFR)
         </h1>
         <p className="mb-8 text-[16px] leading-[1.6] text-text-2">
           Building an agent prototype takes days, but getting it safely to production takes clear

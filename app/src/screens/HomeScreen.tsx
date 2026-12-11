@@ -5,14 +5,14 @@ import { OverallStats } from '../utils/risk';
 interface HomeScreenProps {
   stats: OverallStats;
   onStartSetup: () => void;
-  onOpenPillar: (pillarId: string) => void;
+  onBrowsePillar: (pillarId: string) => void;
   onOpenSummary: () => void;
 }
 
 export function HomeScreen({
   stats,
   onStartSetup,
-  onOpenPillar,
+  onBrowsePillar,
   onOpenSummary,
 }: HomeScreenProps) {
   const hasProgress = stats.answered > 0;
@@ -45,10 +45,10 @@ export function HomeScreen({
 
           <button
             type="button"
-            onClick={() => onOpenPillar(LENS.pillars[0].id)}
+            onClick={() => onBrowsePillar('ALL')}
             className="inline-flex items-center gap-2 rounded-lg border border-[#DCD7CA] bg-white px-5 py-2.5 text-sm font-medium text-[#141413] transition hover:bg-[#F4F2EC]"
           >
-            <span>{hasProgress ? 'Continue questions' : 'Jump to questions'}</span>
+            <span>Browse all pillars</span>
           </button>
 
           {hasProgress && (
@@ -71,7 +71,7 @@ export function HomeScreen({
               Explore the six pillars
             </h2>
             <p className="mt-1 text-sm text-[#6B6963]">
-              Click any pillar to go straight to its discovery questions.
+              Click any pillar to read its questions and best practices.
             </p>
           </div>
           <span className="text-xs text-[#8A877F]">30 questions total</span>
@@ -84,7 +84,7 @@ export function HomeScreen({
               <button
                 key={pillar.id}
                 type="button"
-                onClick={() => onOpenPillar(pillar.id)}
+                onClick={() => onBrowsePillar(pillar.id)}
                 className="group flex flex-col justify-between rounded-2xl border border-[#E5E1D6] bg-white p-5 text-left shadow-2xs transition hover:border-[#D97757] hover:shadow-sm"
               >
                 <div>

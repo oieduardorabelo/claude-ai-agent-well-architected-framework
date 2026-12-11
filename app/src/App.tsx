@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useDiscoveryStore } from './hooks/useDiscoveryStore';
 import { computeStats } from './utils/risk';
 import { TopBar } from './components/TopBar';
 import { HomeScreen } from './screens/HomeScreen';
+import { PillarsScreen } from './screens/PillarsScreen';
 import { SetupScreen } from './screens/SetupScreen';
 import { DiscoveryScreen } from './screens/DiscoveryScreen';
 import { GuidanceScreen } from './screens/GuidanceScreen';
@@ -14,7 +15,6 @@ export function App() {
     savedAt,
     setScreen,
     setActiveQuestion,
-    openPillar,
     updateMeta,
     selectWorkloadPreset,
     toggleChoice,
@@ -27,7 +27,21 @@ export function App() {
     importJsonFile,
   } = useDiscoveryStore();
 
+  const [browsePillarId, setBrowsePillarId] = useState<string>('ALL');
   const stats = useMemo(() => computeStats(state.answers), [state.answers]);
+
+  const handleBrowsePillar = (pillarId: string) => {
+    setBrowsePillarId(pillarId);
+    setScreen('pillars');
+  };
+
+  const handleStartDiscovery = () => {
+    if (stats.answered > 0) {
+      setScreen('discovery');
+    } else {
+      setScreen('setup');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF9F5] text-[#141413]">
@@ -35,8 +49,11 @@ export function App() {
         state={state}
         stats={stats}
         savedAt={savedAt}
-        onSetScreen={setScreen}
-        onOpenPillar={openPillar}
+        onSetScreen={(screen) => {
+          if (screen === 'pillars') setBrowsePillarId('ALL');
+          setScreen(screen);
+        }}
+        onStartDiscovery={handleStartDiscovery}
         onExportMarkdown={exportMarkdown}
         onExportJson={exportJson}
         onImportJson={importJsonFile}
@@ -47,9 +64,21 @@ export function App() {
         <HomeScreen
           stats={stats}
           onStartSetup={() => setScreen('setup')}
-          onOpenPillar={openPillar}
+          onBrowsePillar={handleBrowsePillar}
           onOpenSummary={() => setScreen('summary')}
         />
+      )}
+
+      {state.screen === 'pillars' && (
+        <PillarsScreen
+          initialPillarId={browsePillarId}
+          onStartDiscovery={handleStartDiscovery}
+          onJumpToQuestion={setActiveQuestion}
+        />
+      )}
+
+      {state.screen === 'guidance' && (
+        <GuidanceScreen onJumpToQuestion={setActiveQuestion} />
       )}
 
       {state.screen === 'setup' && (
@@ -73,10 +102,6 @@ export function App() {
           onUpdateNote={updateNoteField}
           onGoSummary={() => setScreen('summary')}
         />
-      )}
-
-      {state.screen === 'guidance' && (
-        <GuidanceScreen onJumpToQuestion={setActiveQuestion} />
       )}
 
       {state.screen === 'summary' && (

@@ -119,16 +119,26 @@ export function SetupScreen({
           </div>
         </section>
 
-        {/* Workload Pattern Preset (Conditional Scoping) */}
+        {/* Workload Pattern Preset (Optional) */}
         <section>
-          <div className="mb-3 flex items-baseline justify-between gap-2">
+          <div className="mb-1.5 flex items-baseline justify-between gap-2">
             <h2 className="text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
-              Workload Pattern
+              Workload Pattern <span className="font-normal text-[#8A877F] normal-case">(optional)</span>
             </h2>
-            <span className="text-[11px] text-[#8A877F]">
-              Automatically marks inapplicable questions as N/A
-            </span>
+            {meta.type && meta.type !== 'Not decided yet' && (
+              <button
+                type="button"
+                onClick={() => onSelectPreset('Not decided yet')}
+                className="text-[11px] font-medium text-[#BC5E3F] hover:underline"
+              >
+                Clear selection
+              </button>
+            )}
           </div>
+          <p className="mb-3 text-xs text-[#7C7A74]">
+            Skip this if you do not know yet. Picking one marks unrelated questions as N/A, and
+            you can change it anytime.
+          </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {WORKLOAD_PRESETS.map((preset) => {
               const selected = meta.type === preset.id;

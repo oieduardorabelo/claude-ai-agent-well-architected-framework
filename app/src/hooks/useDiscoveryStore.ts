@@ -16,7 +16,7 @@ function createDefaultState(): DiscoveryState {
     meta: {
       client: '',
       workload: '',
-      type: WORKLOAD_PRESETS[0].id,
+      type: 'Not decided yet',
       stage: 'Phase 1: Prioritize',
       dri: '',
       reviewer: '',
@@ -82,14 +82,15 @@ export function useDiscoveryStore() {
   }, []);
 
   const selectWorkloadPreset = useCallback((presetId: string) => {
-    const preset = WORKLOAD_PRESETS.find((p) => p.id === presetId);
-    if (!preset) return;
     setState((s) => {
+      const isClearing = presetId === 'Not decided yet' || s.meta.type === presetId;
+      const preset = isClearing ? undefined : WORKLOAD_PRESETS.find((p) => p.id === presetId);
       const nextAnswers: Record<string, QuestionAnswer> = { ...s.answers };
+
       for (const pillar of LENS.pillars) {
         for (const q of pillar.questions) {
           const cur = nextAnswers[q.id] ?? emptyAnswer();
-          if (preset.naQuestionIds.includes(q.id)) {
+          if (preset && preset.naQuestionIds.includes(q.id)) {
             if (cur.checked.length === 0 && !cur.none) {
               nextAnswers[q.id] = {
                 ...cur,
@@ -102,9 +103,10 @@ export function useDiscoveryStore() {
           }
         }
       }
+
       return {
         ...s,
-        meta: { ...s.meta, type: preset.id },
+        meta: { ...s.meta, type: preset ? preset.id : 'Not decided yet' },
         answers: nextAnswers,
       };
     });

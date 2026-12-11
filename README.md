@@ -1,29 +1,36 @@
 # Claude AI Agent Well-Architected Review (WAFR)
 
-A Well-Architected Framework, AWS Custom Lens–compatible JSON schema, Markdown questionnaire, and interactive client-discovery web app for taking AI agent ideas from intake and design through evaluation, production proof, and sustained operations on the Claude Platform.
+A Well-Architected Framework, AWS Custom Lens–compatible JSON schema, Markdown questionnaire, and calm, screen-based React/Vite client-discovery app for taking AI agent ideas from intake and design through evaluation, production proof, and sustained operations on the Claude Platform.
 
 Modeled on the **AWS Well-Architected Framework Review (WAFR)** methodology (six pillars, structured best-practice checklists, deterministic `HIGH_RISK` / `MEDIUM_RISK` / `NO_RISK` risk rules, and prioritized improvement plans) and grounded in Anthropic's Forward Deployed Engineering and Applied AI field practices.
 
-## Quick Start (Client Discovery Workshop)
+## Quick Start (Client Discovery App)
 
-Open [`index.html`](index.html) directly in any modern browser (no build step or local server required):
+The interactive client-discovery SPA lives in the isolated [`app/`](app/) folder (Vite + React + TypeScript + Tailwind CSS) and reads directly from [`docs/framework/claude-agent-wafr-lens.json`](docs/framework/claude-agent-wafr-lens.json):
 
 ```bash
-open index.html
+cd app
+npm install
+npm run dev
 ```
 
-Features for live client engagements:
-- **Engagement Profile & Scope Presets:** Capture client metadata, Business DRI, lifecycle stage, and apply quick presets (`Business-Process Agent`, `Always-On Agent`, `Code Modernization`).
-- **Live Risk Evaluation:** Evaluates every question's AWS-style `riskRules` in real time to flag **High-Risk Issues (HRIs)** and **Medium-Risk Issues (MRIs)**.
-- **Discovery Notes & Action Owners:** Capture client context, evidence, N/A rationale, and owners per question (auto-saved to `localStorage`).
-- **Executive Summary & Remediation Backlog:** Live readiness score, stacked pillar breakdown, and prioritized HRI/MRI backlog.
-- **Export & Share:** Download a client-ready **Markdown Discovery Report**, save/reload **Session JSON**, or **Print / Save as PDF**.
+### UX Architecture (3 Calm Screens)
+1. **Setup (`SetupScreen`)** — Capture client metadata, lifecycle phase, stakeholders, and choose a **Workload Pattern** (*Business-Process Agent*, *Always-On Agent*, *Multi-Agent Simplification*, or *Code Modernization*) to automatically scope inapplicable questions as N/A.
+2. **Guided Discovery (`DiscoveryScreen`)** — Hybrid stepper + focused single-question canvas with a quiet 6-pillar left rail (tiny status dots, no badge clutter). Secondary tools—**Client Notes & Action Owner** and **Field Guidance** (improvement plan, AWS-style risk rules, and Anthropic source links)—use progressive disclosure so the main reading canvas stays calm.
+3. **Executive Summary (`SummaryScreen`)** — Live readiness score, phase-gate recommendation, pillar health bars, tabbed remediation backlog (`High Risk`, `Medium Risk`, `All Reviewed`), and one-click export (**Markdown Report**, **Session JSON**, or **Print / PDF**).
 
 ## Repository Structure
 
 ```text
 .
-├── index.html                                                           # Interactive client-discovery Well-Architected Review web app
+├── app/                                                                 # Isolated Vite + React + TypeScript discovery SPA
+│   ├── src/
+│   │   ├── screens/                                                     # SetupScreen, DiscoveryScreen, SummaryScreen
+│   │   ├── components/                                                  # TopBar, GuidanceDrawer, RiskPill
+│   │   ├── hooks/                                                       # useDiscoveryStore (localStorage + export/import)
+│   │   ├── utils/                                                       # AWS Custom Lens risk evaluator + Markdown exporter
+│   │   └── data/                                                        # Typed lens wrapper (@lens alias)
+│   └── vite.config.ts
 ├── docs/
 │   ├── framework/
 │   │   ├── claude-agent-wafr-questionnaire.md                           # Full 6-pillar, 30-question Well-Architected questionnaire

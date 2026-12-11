@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/guidancedrawer.tsx","./src/components/riskpill.tsx","./src/components/topbar.tsx","./src/data/lens.ts","./src/hooks/usediscoverystore.ts","./src/screens/discoveryscreen.tsx","./src/screens/setupscreen.tsx","./src/screens/summaryscreen.tsx","./src/utils/risk.ts"],"version":"5.8.3"}

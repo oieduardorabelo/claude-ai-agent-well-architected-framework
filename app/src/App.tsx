@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useDiscoveryStore } from './hooks/useDiscoveryStore';
 import { computeStats } from './utils/risk';
 import { TopBar } from './components/TopBar';
+import { HomeScreen } from './screens/HomeScreen';
 import { SetupScreen } from './screens/SetupScreen';
 import { DiscoveryScreen } from './screens/DiscoveryScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
@@ -12,6 +13,7 @@ export function App() {
     savedAt,
     setScreen,
     setActiveQuestion,
+    openPillar,
     updateMeta,
     selectWorkloadPreset,
     toggleChoice,
@@ -33,11 +35,21 @@ export function App() {
         stats={stats}
         savedAt={savedAt}
         onSetScreen={setScreen}
+        onOpenPillar={openPillar}
         onExportMarkdown={exportMarkdown}
         onExportJson={exportJson}
         onImportJson={importJsonFile}
         onReset={resetAll}
       />
+
+      {state.screen === 'home' && (
+        <HomeScreen
+          stats={stats}
+          onStartSetup={() => setScreen('setup')}
+          onOpenPillar={openPillar}
+          onOpenSummary={() => setScreen('summary')}
+        />
+      )}
 
       {state.screen === 'setup' && (
         <SetupScreen

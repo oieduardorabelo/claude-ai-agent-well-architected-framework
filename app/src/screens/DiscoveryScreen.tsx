@@ -179,8 +179,36 @@ export function DiscoveryScreen({
       </aside>
 
       {/* Calm, Focused Question Canvas */}
-      <main className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-12 sm:py-10">
+      <main className="flex flex-1 flex-col px-6 py-6 sm:px-12 sm:py-8">
         <div className="mx-auto w-full max-w-[740px]">
+          {/* Top Question Stepper */}
+          <div className="no-print mb-6 flex items-center justify-between border-b border-[#E6E2D8] pb-4">
+            <button
+              type="button"
+              onClick={goPrev}
+              disabled={currentIdx === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD7CA] bg-white px-3.5 py-1.5 text-xs font-medium text-[#141413] transition hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Previous
+            </button>
+
+            <span className="text-xs text-[#8A877F]">
+              Question {currentIdx + 1} of {ALL_QUESTIONS.length}
+            </span>
+
+            <button
+              type="button"
+              onClick={goNext}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#2C2B29]"
+            >
+              <span>
+                {currentIdx === ALL_QUESTIONS.length - 1 ? 'View Summary' : 'Next Question'}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
           {/* Quiet Question Header */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#7C7A74]">
@@ -322,34 +350,6 @@ export function DiscoveryScreen({
             </div>
           )}
         </div>
-
-        {/* Clean Bottom Stepper */}
-        <footer className="no-print mx-auto mt-12 flex w-full max-w-[740px] items-center justify-between border-t border-[#E6E2D8] pt-5">
-          <button
-            type="button"
-            onClick={goPrev}
-            disabled={currentIdx === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD7CA] bg-white px-4 py-2 text-xs font-medium text-[#141413] transition hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Previous
-          </button>
-
-          <span className="text-xs text-[#8A877F]">
-            Question {currentIdx + 1} of {ALL_QUESTIONS.length}
-          </span>
-
-          <button
-            type="button"
-            onClick={goNext}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#2C2B29]"
-          >
-            <span>
-              {currentIdx === ALL_QUESTIONS.length - 1 ? 'View Summary' : 'Next Question'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </footer>
       </main>
 
       <GuidanceDrawer

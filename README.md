@@ -1,4 +1,4 @@
-# Claude AI Agent Well-Architected Framework
+# Claude AI Agent Well-Architected Framework (WAFR)
 
 A practical framework and client discovery tool for field engineers, solutions architects, and engineering teams taking AI agent ideas from prototype to production on Claude.
 

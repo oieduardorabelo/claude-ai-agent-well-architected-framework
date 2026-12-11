@@ -1,12 +1,24 @@
-# Claude AI Agent Well-Architected Review (WAFR)
+# Claude AI Agent Well-Architected Framework
 
-A Well-Architected Framework, AWS Custom Lens–compatible JSON schema, Markdown questionnaire, and calm, screen-based React/Vite client-discovery app for taking AI agent ideas from intake and design through evaluation, production proof, and sustained operations on the Claude Platform.
+A practical framework and client discovery tool for field engineers, solutions architects, and engineering teams taking AI agent ideas from prototype to production on Claude.
 
-Modeled on the **AWS Well-Architected Framework Review (WAFR)** methodology (six pillars, structured best-practice checklists, deterministic `HIGH_RISK` / `MEDIUM_RISK` / `NO_RISK` risk rules, and prioritized improvement plans) and grounded in Anthropic's Forward Deployed Engineering and Applied AI field practices.
+Modeled on the **AWS Well-Architected Framework Review (WAFR)** (6 pillars, 30 questions, best-practice checklists, deterministic risk rules, and improvement plans) and grounded in Anthropic's Forward Deployed Engineering and Applied AI field guides.
 
-## Quick Start (Client Discovery App)
+**Live app:** https://oieduardorabelo.github.io/claude-ai-agent-well-architected-framework/
 
-The interactive client-discovery SPA lives in the isolated [`app/`](app/) folder (Vite + React + TypeScript + Tailwind CSS) and reads directly from [`docs/framework/claude-agent-wafr-lens.json`](docs/framework/claude-agent-wafr-lens.json):
+## Why This Exists
+
+Building an AI agent prototype takes days. Getting it safely into production takes much longer because the hard work sits around the agent: system access, data snapshots, architecture choices, permissions, evals, security sign-off, and post-launch ownership.
+
+This project gives field teams a repeatable, blame-free review structure to:
+- Run structured discovery calls with business owners, SMEs, engineering, and risk teams
+- Spot high-risk gaps early before committing build capacity or scheduling go-live
+- Capture client notes, evidence, and action owners live during the session
+- Export a clean remediation backlog in Markdown, JSON, or PDF
+
+## Using the Discovery App
+
+You can use the hosted version on GitHub Pages directly, or run it locally:
 
 ```bash
 cd app
@@ -14,40 +26,48 @@ npm install
 npm run dev
 ```
 
-### UX Architecture (3 Calm Screens)
-1. **Setup (`SetupScreen`)** — Capture client metadata, lifecycle phase, stakeholders, and choose a **Workload Pattern** (*Business-Process Agent*, *Always-On Agent*, *Multi-Agent Simplification*, or *Code Modernization*) to automatically scope inapplicable questions as N/A.
-2. **Guided Discovery (`DiscoveryScreen`)** — Hybrid stepper + focused single-question canvas with a quiet 6-pillar left rail (tiny status dots, no badge clutter). Secondary tools—**Client Notes & Action Owner** and **Field Guidance** (improvement plan, AWS-style risk rules, and Anthropic source links)—use progressive disclosure so the main reading canvas stays calm.
-3. **Executive Summary (`SummaryScreen`)** — Live readiness score, phase-gate recommendation, pillar health bars, tabbed remediation backlog (`High Risk`, `Medium Risk`, `All Reviewed`), and one-click export (**Markdown Report**, **Session JSON**, or **Print / PDF**).
-
-## Repository Structure
-
-```text
-.
-├── app/                                                                 # Isolated Vite + React + TypeScript discovery SPA
-│   ├── src/
-│   │   ├── screens/                                                     # SetupScreen, DiscoveryScreen, SummaryScreen
-│   │   ├── components/                                                  # TopBar, GuidanceDrawer, RiskPill
-│   │   ├── hooks/                                                       # useDiscoveryStore (localStorage + export/import)
-│   │   ├── utils/                                                       # AWS Custom Lens risk evaluator + Markdown exporter
-│   │   └── data/                                                        # Typed lens wrapper (@lens alias)
-│   └── vite.config.ts
-├── docs/
-│   ├── framework/
-│   │   ├── claude-agent-wafr-questionnaire.md                           # Full 6-pillar, 30-question Well-Architected questionnaire
-│   │   └── claude-agent-wafr-lens.json                                  # AWS Well-Architected Tool Custom Lens JSON (schemaVersion 2021-11-01)
-│   └── sources/
-│       ├── how-anthropics-engineers-turn-ideas-into-ai-agents.md
-│       ├── how-to-prepare-for-ai-driven-code-modernization-projects.md
-│       ├── building-agents-when-to-fold-subagents-into-your-main-agent-loop.md
-│       └── building-always-on-agents.md
-└── README.md
-```
+### App Structure
+- **Browse the Framework (`Home`, `Pillars`, `Guidance`):** Read through all 6 pillars, 30 questions, best practices, field guidance, risk rules, and Anthropic source links without being forced into a wizard.
+- **Run a Discovery (`Start discovery`):** Jump straight into Question 1 with zero upfront form friction. Track answers with live High Risk, Medium Risk, and Passing states, add client notes and action owners, and open **Field Guidance** or optional **Session Details** in slide-over drawers whenever needed.
+- **Executive Readout (`Summary & Export`):** Review the readiness score, phase-gate recommendation, pillar health bars, and tabbed backlog (`High Risk`, `Medium Risk`, `Notes`, `All`), then export as a **Markdown Report**, **Session JSON**, or **Print / PDF**.
 
 ## The Six Pillars (30 Questions)
 
-1. **Use Case Fit & Organizational Readiness (`UCR-01`–`UCR-05`)** — Ruling out simpler solutions, technical & commercial shape, system/data prerequisites, executive/SME commitment, and modernization target alignment.
-2. **Discovery, Specification & Acceptance Bar (`DSP-01`–`DSP-05`)** — Recorded SME discovery & ARD, side-by-side target workflow, locked acceptance criteria, automated verification certificates, and tiered promotion policies.
-3. **Agent Architecture & Context Engineering (`ARC-01`–`ARC-05`)** — Single-agent loop default, progressive disclosure via Skills & Knowledge Bases, task-shaped MCP tools & Tool Search, central prompt/quality ownership, and context overhead/compaction.
-4. **Platform, Stateful Runtime & Always-On Primitives (`PLT-01`–`PLT-05`)** — Reusable enterprise/BU agent platform, durable Event Inbox, proactive Timers, cross-session Memory, and Outbox delivery/noise tuning.
-5. **Security, Permissions & Governance (`SEC-01`–`SEC-05`)** — Sandboxing & external credential proxy/vault, least-privilege entitlements, auto-mode classifiers & deferred HITL tool calls, prompt-injection & read-only memory defenses, and end-to-end audit traceability.
-6. **Evaluations, Production Proof & Operations (`EVO-01`–`EVO-05`)** — Production-snapshot golden datasets & held-out sets, trace-clustered hillclimbing, production shadow mode / pilots, token economics & model tiering, and go-live ownership, rollback triggers, and SOP sync.
+1. **Use Case Fit and Readiness (`UCR-01` to `UCR-05`):** Rule out simpler tools, check business value and error limits, confirm systems and live data access, lock sponsor and SME time, and align on code modernization scope.
+2. **Discovery, Spec and Acceptance Bar (`DSP-01` to `DSP-05`):** Record SME workflows and baseline numbers, design the target workflow at matching detail, lock written acceptance criteria, build automated verification checks, and agree on tiered human review.
+3. **Agent Architecture and Context (`ARC-01` to `ARC-05`):** Default to one main agent loop, load skills and reference docs on demand, build task-shaped MCP tools with deferred loading, assign central prompt ownership, and manage context overhead and caching.
+4. **Platform, Runtime and Always-On Setup (`PLT-01` to `PLT-05`):** Reuse a shared agent platform, decouple triggers with a durable Event Inbox, separate proactive timers, store cross-session memory cleanly, and pace background outputs.
+5. **Security, Permissions and Governance (`SEC-01` to `SEC-05`):** Isolate sandboxes and inject credentials via external proxy or vault, enforce least privilege in code and IAM, gate risky calls with classifiers and deferred approvals, guard against prompt injection, and run compliance early with full transcript traceability.
+6. **Evals, Shadow Mode and Operations (`EVO-01` to `EVO-05`):** Build evals from real production snapshots with a held-out set, hillclimb by grouping trace failures, prove performance in shadow mode or pilots, track token cost and model tiers, and name ongoing owners with clear rollback triggers and SOP sync.
+
+## Repository Layout
+
+```text
+.
+├── .github/workflows/deploy-pages.yml          # Auto-deploy Vite app to GitHub Pages
+├── app/                                        # Isolated Vite + React + TypeScript + Tailwind app
+│   ├── public/                                 # Favicon and 1200x630 Open Graph preview image
+│   └── src/
+│       ├── screens/                            # Home, Pillars, Guidance, Discovery, Summary
+│       ├── components/                         # TopBar, GuidanceDrawer, SessionDetailsDrawer, RiskPill
+│       ├── hooks/                              # useDiscoveryStore (localStorage + JSON save/load)
+│       ├── utils/                              # AWS Custom Lens risk evaluator + Markdown export
+│       └── data/                               # Typed wrapper loading docs/framework JSON
+├── docs/
+│   ├── framework/
+│   │   ├── claude-agent-wafr-questionnaire.md  # Full 6-pillar, 30-question Markdown reference
+│   │   └── claude-agent-wafr-lens.json         # AWS Well-Architected Custom Lens JSON (2021-11-01)
+│   └── sources/                                # Local Markdown copies of the 4 Anthropic guides
+└── README.md
+```
+
+## Source Material
+
+- [How Anthropic's engineers turn ideas into AI agents](docs/sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
+- [How to prepare for AI-driven code modernization projects](docs/sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
+- [Building agents: When to fold subagents into your main agent loop](docs/sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md)
+- [Building always-on agents](docs/sources/building-always-on-agents.md)
+
+## Disclaimer
+
+Built by the Claude community as an independent project for client discovery and architecture reviews. It is not affiliated with, endorsed by, or officially connected to Anthropic. Claude and all referenced articles belong to Anthropic.

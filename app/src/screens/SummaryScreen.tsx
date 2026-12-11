@@ -67,7 +67,7 @@ export function SummaryScreen({
             Executive Readout
           </p>
           <h1 className="font-editorial text-3xl font-bold tracking-tight text-[#141413]">
-            {m.workload || 'Claude AI Agent Well-Architected Review'}
+            {m.workload || 'Claude AI Agent Well-Architected Framework'}
           </h1>
           <p className="mt-1 text-xs text-[#6B6963]">
             {[m.client, m.type, m.stage, m.dri ? `DRI: ${m.dri}` : '', m.date]

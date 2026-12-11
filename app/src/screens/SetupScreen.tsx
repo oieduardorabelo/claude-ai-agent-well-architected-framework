@@ -26,7 +26,7 @@ export function SetupScreen({
           Client Discovery Workshop
         </p>
         <h1 className="font-editorial mb-3 text-3xl font-bold tracking-tight text-[#141413] sm:text-4xl">
-          Claude AI Agent Well-Architected Review
+          Claude AI Agent Well-Architected Framework
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#5E5D59]">
           A practical review across six pillars to check if your agent idea is ready to build,

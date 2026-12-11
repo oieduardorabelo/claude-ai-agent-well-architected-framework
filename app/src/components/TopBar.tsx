@@ -61,7 +61,7 @@ export function TopBar({
               C
             </span>
             <span className="hidden text-sm font-semibold tracking-tight text-[#141413] sm:inline">
-              Claude WAFR
+              Claude Agent Framework
             </span>
           </button>
           {titleLabel && (

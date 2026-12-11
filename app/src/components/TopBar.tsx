@@ -148,6 +148,18 @@ export function TopBar({
 
           <button
             type="button"
+            onClick={() => onSetScreen('guidance')}
+            className={`rounded-md px-3 py-1.5 transition ${
+              state.screen === 'guidance'
+                ? 'bg-white text-[#141413] shadow-xs'
+                : 'text-[#6B6963] hover:text-[#141413]'
+            }`}
+          >
+            Guidance
+          </button>
+
+          <button
+            type="button"
             onClick={() => onSetScreen('summary')}
             className={`rounded-md px-3 py-1.5 transition ${
               state.screen === 'summary'

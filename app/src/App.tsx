@@ -5,6 +5,7 @@ import { TopBar } from './components/TopBar';
 import { HomeScreen } from './screens/HomeScreen';
 import { SetupScreen } from './screens/SetupScreen';
 import { DiscoveryScreen } from './screens/DiscoveryScreen';
+import { GuidanceScreen } from './screens/GuidanceScreen';
 import { SummaryScreen } from './screens/SummaryScreen';
 
 export function App() {
@@ -72,6 +73,10 @@ export function App() {
           onUpdateNote={updateNoteField}
           onGoSummary={() => setScreen('summary')}
         />
+      )}
+
+      {state.screen === 'guidance' && (
+        <GuidanceScreen onJumpToQuestion={setActiveQuestion} />
       )}
 
       {state.screen === 'summary' && (

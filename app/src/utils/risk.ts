@@ -21,7 +21,7 @@ export interface EngagementMeta {
 export interface DiscoveryState {
   meta: EngagementMeta;
   answers: Record<string, QuestionAnswer>;
-  screen: 'home' | 'setup' | 'discovery' | 'summary';
+  screen: 'home' | 'setup' | 'discovery' | 'guidance' | 'summary';
   activeQuestionId: string;
   viewMode: 'focused' | 'pillar';
 }

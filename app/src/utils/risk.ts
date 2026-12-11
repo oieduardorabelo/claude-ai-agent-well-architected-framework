@@ -189,6 +189,28 @@ export function buildMarkdownReport(state: DiscoveryState): string {
     }
   }
 
+  const notesList: Array<{ pillarName: string; q: Question; risk: RiskLevel; ans: QuestionAnswer }> = [];
+  for (const p of LENS.pillars) {
+    for (const q of p.questions) {
+      const ans = state.answers[q.id] ?? emptyAnswer();
+      if (ans.notes.trim() || ans.owner.trim()) {
+        notesList.push({ pillarName: p.name, q, risk: evaluateQuestionRisk(q, ans), ans });
+      }
+    }
+  }
+
+  if (notesList.length > 0) {
+    lines.push('## Client Discovery Notes & Action Owners');
+    lines.push('');
+    for (const item of notesList) {
+      lines.push(`### ${item.q.code}: ${item.q.title} (\`${riskDisplayLabel(item.risk)}\`)`);
+      lines.push(`- **Pillar:** ${item.pillarName}`);
+      if (item.ans.owner.trim()) lines.push(`- **Action Owner:** ${item.ans.owner.trim()}`);
+      if (item.ans.notes.trim()) lines.push(`- **Notes:** ${item.ans.notes.trim()}`);
+      lines.push('');
+    }
+  }
+
   lines.push('## Detailed Assessment by Pillar');
   lines.push('');
   for (const p of LENS.pillars) {

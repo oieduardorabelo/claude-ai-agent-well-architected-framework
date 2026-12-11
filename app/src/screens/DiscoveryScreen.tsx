@@ -160,8 +160,10 @@ export function DiscoveryScreen({
                           }`}
                         >
                           <RiskDot risk={qRisk} />
-                          <span className="font-mono text-xs text-text-3">{q.code}</span>
-                          <span className="truncate">{q.title}</span>
+                          <span className="shrink-0 whitespace-nowrap font-mono text-xs text-text-3">
+                            {q.code}
+                          </span>
+                          <span className="min-w-0 truncate">{q.title}</span>
                         </button>
                       );
                     })}

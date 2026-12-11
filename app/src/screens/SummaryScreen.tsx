@@ -26,7 +26,7 @@ interface SummaryScreenProps {
   onExportMarkdown: () => void;
 }
 
-type BacklogTab = 'HIGH_RISK' | 'MEDIUM_RISK' | 'ALL';
+type BacklogTab = 'HIGH_RISK' | 'MEDIUM_RISK' | 'NOTES' | 'ALL';
 
 export function SummaryScreen({
   state,
@@ -35,8 +35,6 @@ export function SummaryScreen({
   onOpenSessionDetails,
   onExportMarkdown,
 }: SummaryScreenProps) {
-  const [tab, setTab] = useState<BacklogTab>('HIGH_RISK');
-
   const items: Array<{ pillar: Pillar; question: Question; risk: RiskLevel; ans: QuestionAnswer }> = [];
   for (const pillar of LENS.pillars) {
     for (const question of pillar.questions) {
@@ -48,10 +46,30 @@ export function SummaryScreen({
 
   const highItems = items.filter((i) => i.risk === 'HIGH_RISK');
   const medItems = items.filter((i) => i.risk === 'MEDIUM_RISK');
-  const reviewedItems = items.filter((i) => i.risk !== 'UNANSWERED');
+  const noteItems = items.filter((i) => Boolean(i.ans.notes.trim() || i.ans.owner.trim()));
+  const reviewedItems = items.filter(
+    (i) => i.risk !== 'UNANSWERED' || Boolean(i.ans.notes.trim() || i.ans.owner.trim())
+  );
+
+  const initialTab: BacklogTab =
+    highItems.length > 0
+      ? 'HIGH_RISK'
+      : medItems.length > 0
+        ? 'MEDIUM_RISK'
+        : noteItems.length > 0
+          ? 'NOTES'
+          : 'ALL';
+
+  const [tab, setTab] = useState<BacklogTab>(initialTab);
 
   const visibleItems =
-    tab === 'HIGH_RISK' ? highItems : tab === 'MEDIUM_RISK' ? medItems : reviewedItems;
+    tab === 'HIGH_RISK'
+      ? highItems
+      : tab === 'MEDIUM_RISK'
+        ? medItems
+        : tab === 'NOTES'
+          ? noteItems
+          : reviewedItems;
 
   let gateTone: 'neutral' | 'high' | 'med' | 'ok' = 'neutral';
   let gateTitle = 'Discovery in progress';
@@ -235,7 +253,8 @@ export function SummaryScreen({
               [
                 { id: 'HIGH_RISK', label: `High Risk (${highItems.length})` },
                 { id: 'MEDIUM_RISK', label: `Medium Risk (${medItems.length})` },
-                { id: 'ALL', label: `All Reviewed (${reviewedItems.length})` },
+                { id: 'NOTES', label: `Notes (${noteItems.length})` },
+                { id: 'ALL', label: `All (${reviewedItems.length})` },
               ] as const
             ).map((t) => (
               <button
@@ -305,11 +324,21 @@ export function SummaryScreen({
                     </p>
                   )}
 
-                  {ans.notes && (
-                    <p className="mt-3 rounded-lg border border-line bg-sunken px-3.5 py-2.5 text-[13px] text-text-2">
-                      <span className="font-semibold text-ink">Notes: </span>
-                      {ans.notes}
-                    </p>
+                  {(ans.notes.trim() || ans.owner.trim()) && (
+                    <div className="mt-3 rounded-lg border border-line bg-sunken px-3.5 py-2.5 text-[13px] text-text-2">
+                      {ans.owner.trim() && (
+                        <p>
+                          <span className="font-semibold text-ink">Action Owner: </span>
+                          {ans.owner.trim()}
+                        </p>
+                      )}
+                      {ans.notes.trim() && (
+                        <p className={ans.owner.trim() ? 'mt-1' : ''}>
+                          <span className="font-semibold text-ink">Notes: </span>
+                          {ans.notes.trim()}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               );

@@ -169,6 +169,13 @@ export function HomeScreen({
           ))}
         </div>
       </section>
+
+      {/* Community Disclaimer Footer */}
+      <footer className="mt-12 border-t border-line pt-6 text-xs leading-relaxed text-text-3">
+        Built by the Claude community as an independent project for client discovery and
+        architecture reviews. It is not affiliated with, endorsed by, or officially connected to
+        Anthropic. Claude and all referenced articles belong to Anthropic.
+      </footer>
     </div>
   );
 }

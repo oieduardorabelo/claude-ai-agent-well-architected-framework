@@ -1,0 +1,1452 @@
+{
+  "schemaVersion": "2021-11-01",
+  "name": "Claude AI Agent Well-Architected Review",
+  "description": "A Well-Architected Framework and client discovery questionnaire for taking AI agent ideas from intake and design through evaluation, production proof, and sustained operations on the Claude Platform. Grounded in Anthropic Forward Deployed Engineering and Applied AI field practices.",
+  "pillars": [
+    {
+      "id": "useCaseReadiness",
+      "name": "Use Case Fit & Organizational Readiness",
+      "description": "Evaluate whether the problem is genuinely agent-shaped, commercially viable, and organizationally ready to build before committing an engineering team.",
+      "questions": [
+        {
+          "id": "ucr_q1",
+          "code": "UCR-01",
+          "phase": "Phase 1: Prioritize",
+          "title": "Have you ruled out simpler, non-agentic solutions step by step?",
+          "description": "A common failure mode is building an agent for work that turns out to be deterministic once the rules are written down. Evaluate each step of the process and use the simplest tool that fits before committing to an agent.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "ucr_q1_c1",
+              "title": "Decomposed the workflow step-by-step into deterministic vs. high-judgment steps",
+              "description": "Plain code handles deterministic steps, ML models handle prediction, OR solvers handle optimization, and single API calls handle one-pass classification or summarization."
+            },
+            {
+              "id": "ucr_q1_c2",
+              "title": "Verified that existing Claude products do not already cover the workflow",
+              "description": "Checked whether Claude.ai, Claude Code, or an out-of-the-box product can solve the need before building a custom agent."
+            },
+            {
+              "id": "ucr_q1_c3",
+              "title": "Confirmed multi-step orchestration and ambiguity require model reasoning",
+              "description": "Each case requires interpreting context, policy, or ambiguity across multiple steps and systems rather than following fixed branching rules."
+            },
+            {
+              "id": "ucr_q1_c4",
+              "title": "Verified steerability, verifiable output, and one-sentence definability",
+              "description": "A written SOP/policy exists (or can be written in days), the output is structured and checkable, and the trigger, inputs, and definition of done can each be stated in one sentence."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "ucr_q1_c1 && ucr_q1_c2 && ucr_q1_c3 && ucr_q1_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "ucr_q1_c1 && ucr_q1_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Run Anthropic's 'Should this be an agent?' technical checklist before scoping. Split the workflow into deterministic steps (code) and high-judgment steps (agent). If the trigger, inputs, and done state cannot each be defined in one sentence, narrow the scope before designing."
+        },
+        {
+          "id": "ucr_q2",
+          "code": "UCR-02",
+          "phase": "Phase 1: Prioritize",
+          "title": "Does the use case clear commercial viability, error tolerance, and durability bars?",
+          "description": "Even technically agent-shaped ideas fail to deliver value if volume does not clear ROI, error modes are intolerable without compensating controls, or upcoming model releases will make the custom build obsolete.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "ucr_q2_c1",
+              "title": "Measurable business value and risk-of-inaction are quantified",
+              "description": "Target outcome is tied to cost, cycle time, capacity, revenue, or risk reduction (including the risk of not modernizing or not automating)."
+            },
+            {
+              "id": "ucr_q2_c2",
+              "title": "Volume and frequency justify ROI including per-case token and operational cost",
+              "description": "Case volume is high enough to clear an ROI bar once inference, verification, and maintenance costs are accounted for."
+            },
+            {
+              "id": "ucr_q2_c3",
+              "title": "Error tolerance and layered compensating controls are defined",
+              "description": "Workflow error tolerance is explicit, and layered controls (maker-checker, reconciliations, attestations) prevent a single missed check from reaching final output."
+            },
+            {
+              "id": "ucr_q2_c4",
+              "title": "Use case durability is validated over a 12+ month horizon",
+              "description": "The build creates lasting organizational leverage (SOPs, evals, platform) rather than a brittle wrapper likely to be obsoleted by the next model release."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "ucr_q2_c1 && ucr_q2_c2 && ucr_q2_c3 && ucr_q2_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "ucr_q2_c1 && ucr_q2_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Quantify baseline volume, cycle time, and cost per case. Document error tolerance and layered compensating controls with risk stakeholders. For modernization initiatives, explicitly weigh the risk of inaction (EOL runtimes, security exposure, shrinking expertise)."
+        },
+        {
+          "id": "ucr_q3",
+          "code": "UCR-03",
+          "phase": "Phase 1: Prioritize",
+          "title": "Are systems, environments, and production-like data access ready before kickoff?",
+          "description": "Most schedule risk in enterprise agent builds sits in environment provisioning, system access, and data availability rather than agent coding itself.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "ucr_q3_c1",
+              "title": "Source systems, APIs, credentials, and network paths are named and confirmed",
+              "description": "Every system the agent reads from or writes to is identified with a confirmed integration path so MCP servers are not blocked later."
+            },
+            {
+              "id": "ucr_q3_c2",
+              "title": "A production-mirroring test environment or dedicated remote host is provisioned",
+              "description": "Engineers have a staging/test environment that mirrors production shape and test capacity."
+            },
+            {
+              "id": "ucr_q3_c3",
+              "title": "Read access to live production data (with snapshotting) is approved or scheduled",
+              "description": "Team can snapshot live production systems for evals and shadow mode rather than relying on hand-picked historical cases or synthetic data."
+            },
+            {
+              "id": "ucr_q3_c4",
+              "title": "Access requests and security/architecture reviews are initiated on day one",
+              "description": "Cross-team dependencies (infra, QA, security, compliance) are opened in parallel before build starts."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "ucr_q3_c1 && ucr_q3_c2 && ucr_q3_c3 && ucr_q3_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "ucr_q3_c1 && ucr_q3_c4",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Route the use case to 'Delay' with a concrete checklist of missing prerequisites until firm dates exist for system access, test environment, and data snapshots. Kick off access requests and security reviews on day one."
+        },
+        {
+          "id": "ucr_q4",
+          "code": "UCR-04",
+          "phase": "Phase 1: Prioritize",
+          "title": "Are executive sponsorship, a single business DRI, and dedicated SME capacity committed?",
+          "description": "Even a strong agent delivers little impact if there is no single decision-maker to settle disputed cases, SMEs lack allocated weekly time, or teams are unwilling to change how they work.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "ucr_q4_c1",
+              "title": "A single business DRI has authority to settle conflicting rules and edge cases",
+              "description": "One named business owner resolves disputes across teams during discovery, eval labeling, and go-live."
+            },
+            {
+              "id": "ucr_q4_c2",
+              "title": "SMEs have dedicated, protected weekly hours for discovery and eval review",
+              "description": "Subject matter experts are formally allocated time—not squeezed in on top of a full day job."
+            },
+            {
+              "id": "ucr_q4_c3",
+              "title": "An executive sponsor is committed to unblocking cross-team dependencies",
+              "description": "Leadership can sponsor policy shifts (such as tiered review/promotion policies) and unblock security/IT queues."
+            },
+            {
+              "id": "ucr_q4_c4",
+              "title": "An engineer is assigned to build/deploy connectors and target users are ready for adoption",
+              "description": "Technical ownership for MCP/runtime integration is staffed and the receiving operations team is aligned on new ways of working."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "ucr_q4_c1 && ucr_q4_c2 && ucr_q4_c3 && ucr_q4_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "ucr_q4_c1 && ucr_q4_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Do not assign a dedicated build team until a business DRI, executive sponsor, connector engineer, and protected weekly SME hours are explicitly committed."
+        },
+        {
+          "id": "ucr_q5",
+          "code": "UCR-05",
+          "phase": "Phase 1: Prioritize",
+          "title": "For modernization or migration initiatives, is the target scope type explicitly agreed?",
+          "description": "Leaving unresolved whether a project is an Uplift (same-stack bump), Transform (cross-stack rewrite with fixed behavior), or Reimagine (greenfield rebuild with new behavior) causes constant disputes over what 'correct' means.",
+          "sources": [
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "ucr_q5_c1",
+              "title": "Stakeholders aligned on Uplift vs. Transform vs. Reimagine scope",
+              "description": "Explicit consensus exists on whether behavior stays fixed (Uplift/Transform) or changes (Reimagine)."
+            },
+            {
+              "id": "ucr_q5_c2",
+              "title": "Current-state dependency map and extracted business rules exist",
+              "description": "Codebase dependencies and undocumented business rules are mapped (e.g., via build logs, traces, or Claude Code modernization assessment)."
+            },
+            {
+              "id": "ucr_q5_c3",
+              "title": "Cutover vs. in-place modernization strategy (and code-freeze policy) is agreed",
+              "description": "For live codebases, teams agreed on leaf-inward partitioning, code-freeze windows, and CI/CD compatibility gates."
+            },
+            {
+              "id": "ucr_q5_c4",
+              "title": "Dependent teams are aligned on participation and review commitments",
+              "description": "Upstream and downstream teams owning dependent systems agreed on how they will review and sign off."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "ucr_q5_c1 && ucr_q5_c2 && ucr_q5_c3 && ucr_q5_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "ucr_q5_c1 && ucr_q5_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Hold an alignment workshop between production owners and engineering to lock the modernization type (Uplift, Transform, or Reimagine) and map codebase dependencies before writing workflow automation. Mark N/A if this is a greenfield business-process agent."
+        }
+      ]
+    },
+    {
+      "id": "discoveryAndSpec",
+      "name": "Discovery, Specification & Acceptance Bar",
+      "description": "Capture how work is actually done today, reimagine the target workflow, and lock written acceptance criteria or automated verification certificates before building.",
+      "questions": [
+        {
+          "id": "dsp_q1",
+          "code": "DSP-01",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How are you capturing current-state workflows, undocumented edge cases, and baseline metrics?",
+          "description": "In most enterprises, real process knowledge lives in SMEs' heads rather than up-to-date SOPs. Structured discovery protects SME time and establishes the baseline for proving value.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "dsp_q1_c1",
+              "title": "End-to-end deep-dive sessions observe SMEs executing real cases",
+              "description": "Engineers and SMEs walk through actual work end-to-end, documenting every system, tool, and instinctual edge case."
+            },
+            {
+              "id": "dsp_q1_c2",
+              "title": "Discovery sessions are recorded and analyzed to accelerate documentation",
+              "description": "Sessions are captured so Claude can help synthesize SOPs, decision logic, and edge-case inventories."
+            },
+            {
+              "id": "dsp_q1_c3",
+              "title": "Baseline metrics (volume, cycle time, error rate, quality) are recorded",
+              "description": "Current-state performance is measured upfront to serve as the objective value baseline after launch."
+            },
+            {
+              "id": "dsp_q1_c4",
+              "title": "An Agent Requirement Document (ARD) is started on day one of discovery",
+              "description": "Gaps in the living ARD drive the agenda of each SME session rather than open-ended interviews."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "dsp_q1_c1 && dsp_q1_c2 && dsp_q1_c3 && dsp_q1_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "dsp_q1_c1 && dsp_q1_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Draft an Agent Requirement Document (ARD) on day one covering business problem, current-state workflow, proposed scope, guardrails, evals, security, and risks. Use gaps in the ARD to structure recorded SME deep-dive sessions and capture baseline metrics."
+        },
+        {
+          "id": "dsp_q2",
+          "code": "DSP-02",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Have you reimagined the target-state workflow at the same detail level as the current state?",
+          "description": "Simply dropping an agent into a legacy human workflow misses value and creates hidden gaps. Writing the target state at equal granularity lets SMEs verify nothing critical was dropped.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "dsp_q2_c1",
+              "title": "Target-state workflow explicitly maps agent steps vs. human steps",
+              "description": "Clearly specifies which steps the agent executes, which stay human, and how human roles change."
+            },
+            {
+              "id": "dsp_q2_c2",
+              "title": "Current and target states are written at matching granularity for side-by-side SME review",
+              "description": "SMEs have laid both workflows side by side to confirm no compliance check or edge case was silently dropped."
+            },
+            {
+              "id": "dsp_q2_c3",
+              "title": "Escalation paths and unhandled-case routing are defined",
+              "description": "Explicitly defines what happens when the agent hits ambiguity, low confidence, or an out-of-scope case."
+            },
+            {
+              "id": "dsp_q2_c4",
+              "title": "Integration with upstream/downstream dependent workflows is mapped",
+              "description": "Interaction points (triggers, UI where outputs appear, overrides) fit cleanly into surrounding business processes."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "dsp_q2_c1 && dsp_q2_c2 && dsp_q2_c3 && dsp_q2_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "dsp_q2_c1 && dsp_q2_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Document the reimagined target-state workflow at the exact same level of detail as the current-state process. Review side by side with SMEs to verify triggers, human review points, escalations, and downstream handoffs."
+        },
+        {
+          "id": "dsp_q3",
+          "code": "DSP-03",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Are written acceptance criteria agreed with all approvers and locked before production testing?",
+          "description": "A moving acceptance bar is one of the most common reasons enterprise agent go-lives stall. Criteria must be agreed in writing at design time, calibrated on real data, and locked before production testing.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "dsp_q3_c1",
+              "title": "Accuracy targets, sampling coverage, and regression approach are documented",
+              "description": "Quantitative quality targets and how they will be measured are written down."
+            },
+            {
+              "id": "dsp_q3_c2",
+              "title": "Critical errors (never-miss mistakes) are tiered with risk and compliance",
+              "description": "A short list of unacceptable errors is agreed and assigned stricter risk-tiered accuracy targets."
+            },
+            {
+              "id": "dsp_q3_c3",
+              "title": "Entitlements, HITL checkpoints, interaction UX, and business metrics are included",
+              "description": "Acceptance criteria cover read/write boundaries, human-only actions, override UX, and leading/lagging business KPIs."
+            },
+            {
+              "id": "dsp_q3_c4",
+              "title": "Approvers signed off on the criteria upfront as a go-live gate (not a ceiling)",
+              "description": "Targets are calibrated after early experiments and locked before production testing so go-live sign-off becomes mechanical."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "dsp_q3_c1 && dsp_q3_c2 && dsp_q3_c3 && dsp_q3_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "dsp_q3_c1 && dsp_q3_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Co-author the written acceptance criteria with business, risk, and compliance approvers during Phase 2. Include risk-tiered critical errors, HITL gates, entitlements, and business metrics, and lock the bar prior to production testing."
+        },
+        {
+          "id": "dsp_q4",
+          "code": "DSP-04",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Have you defined an automated verification certificate for high-throughput agent outputs?",
+          "description": "For code modernization or high-volume agentic generation, every output needs machine-checkable evidence ('the certificate') so the agent can self-iterate and humans can trust the evidence without inspecting every line.",
+          "sources": [
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "dsp_q4_c1",
+              "title": "Verification checks run automatically without a human in the loop",
+              "description": "Tests, builds, type checks, static analysis, and security scans run automatically so the agent iterates until passing."
+            },
+            {
+              "id": "dsp_q4_c2",
+              "title": "Differential, replay, or behavioral-spec verification matches the project type",
+              "description": "Original test suites (Uplift), traffic replay/differential tests (Transform), or spec-based tests + adversarial reviews (Reimagine) are included."
+            },
+            {
+              "id": "dsp_q4_c3",
+              "title": "Independent adversarial review in a fresh context window is part of verification",
+              "description": "A separate Claude instance with a fresh context reviews changes against the spec/target for blocking issues."
+            },
+            {
+              "id": "dsp_q4_c4",
+              "title": "Reviewers co-authored the certificate and confirmed they trust its evidence",
+              "description": "The people who promote changes helped write the certificate and verified it closes legacy test/telemetry gaps."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "dsp_q4_c1 && dsp_q4_c2 && dsp_q4_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "dsp_q4_c1 && (dsp_q4_c2 || dsp_q4_c3)",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Define a machine-checkable verification certificate co-authored with reviewers. Where legacy tests or telemetry are thin, use Claude upfront to build missing tests, replay harnesses, or staging benchmarks."
+        },
+        {
+          "id": "dsp_q5",
+          "code": "DSP-05",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Is a tiered human review and promotion policy agreed in advance to match agent throughput?",
+          "description": "Agents produce outputs faster than humans can review diff-by-diff or case-by-case. Without an agreed tiered promotion policy, review becomes the bottleneck or individual approvers hesitate to sign off.",
+          "sources": [
+            "how-to-prepare-for-ai-driven-code-modernization-projects",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "dsp_q5_c1",
+              "title": "Outputs/changes are tiered by blast radius and agent confidence",
+              "description": "Full human review is reserved for high-risk/critical paths, while low-risk, high-confidence tiers use lighter review."
+            },
+            {
+              "id": "dsp_q5_c2",
+              "title": "Review output format is co-designed with SMEs to highlight flagged decisions",
+              "description": "Reviewers see structured evidence and flagged decisions directly without wading through raw diffs or transcripts."
+            },
+            {
+              "id": "dsp_q5_c3",
+              "title": "Recurring review flags are fixed at the source in the workflow or certificate",
+              "description": "Teams cluster repeated flags and patch prompts/skills/checks instead of manually reviewing the same issue repeatedly."
+            },
+            {
+              "id": "dsp_q5_c4",
+              "title": "Leadership explicitly sponsors the promotion policy and shared risk model",
+              "description": "Executive directive backs lighter review tiers so accountability is shared organizationally rather than pinned on one reviewer."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "dsp_q5_c1 && dsp_q5_c2 && dsp_q5_c3 && dsp_q5_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "dsp_q5_c1 && dsp_q5_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Establish a written, leadership-sponsored tiered promotion policy aligned with existing change management. Front-load SME hours on early samples to tune output formats and earn confidence for lighter review tiers."
+        }
+      ]
+    },
+    {
+      "id": "agentArchitecture",
+      "name": "Agent Architecture & Context Engineering",
+      "description": "Favor a disciplined single-agent loop with progressive disclosure of skills and tools, avoiding Conway's-law subagent sprawl, Frankenprompts, and rigid harnesses.",
+      "questions": [
+        {
+          "id": "arc_q1",
+          "code": "ARC-01",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Have you defaulted to a single-agent loop and justified any subagents by context boundaries?",
+          "description": "Enterprises often mirror their org chart in subagents (Conway's law), causing lossy handoffs ('telephone game'), subagent sprawl, and 2x latency. Modern Claude models handle far more in a single loop.",
+          "sources": [
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+            "building-always-on-agents"
+          ],
+          "choices": [
+            {
+              "id": "arc_q1_c1",
+              "title": "Architecture starts with a single open-ended agent loop with harness budgets and write gates",
+              "description": "One model plans and executes in one shared context window, revising its plan mid-turn as raw tool results arrive."
+            },
+            {
+              "id": "arc_q1_c2",
+              "title": "Subagents are only used when justified by context bloat, parallelism, or tool/instruction conflict",
+              "description": "Multi-agent splits are backed by measurable eval evidence rather than org-chart ownership."
+            },
+            {
+              "id": "arc_q1_c3",
+              "title": "Any kept subagents are decomposed by context boundary and called as tools with a shared schema",
+              "description": "Main agent retains user conversation ownership, calls subagents as tools for isolated work (e.g., black-box verification), and verifies compact results."
+            },
+            {
+              "id": "arc_q1_c4",
+              "title": "Rigid pre-routing pipelines and legacy prompt workarounds are audited and removed",
+              "description": "Unnecessary intent classifiers, fixed reasoning pipelines, and older-model rules are audited (e.g., via /claude-api prompt-audit) so the model does the reasoning."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "arc_q1_c1 && arc_q1_c2 && arc_q1_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "arc_q1_c1 || (arc_q1_c2 && arc_q1_c3)",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Default to a single agent loop with turn/cost budgets and write gates. If migrating an existing multi-agent system, build an end-to-end eval and fold tightly coupled subagents into skills + tools one at a time, keeping a subagent only if the folded version scores worse."
+        },
+        {
+          "id": "arc_q2",
+          "code": "ARC-02",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Are domain procedures and reference knowledge progressively disclosed via skills and knowledge bases?",
+          "description": "Loading every instruction and policy upfront bloats context and degrades quality. Progressive disclosure keeps the initial context lean while letting the agent load specialized procedures on demand.",
+          "sources": [
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "arc_q2_c1",
+              "title": "Domain workflows, ordering, and judgment rules live in modular Skills",
+              "description": "Agent sees short skill descriptions and loads full skill instructions only when relevant to the task."
+            },
+            {
+              "id": "arc_q2_c2",
+              "title": "Reference material (policies, specs, metrics) sits in searchable knowledge bases or skill reference files",
+              "description": "Agent pulls facts on demand via search/lookup tools instead of code blindly pasting large context into prompts."
+            },
+            {
+              "id": "arc_q2_c3",
+              "title": "Skill descriptions are tuned and tested for accurate triggering",
+              "description": "Evals explicitly verify that the agent loads the right skill for each task rather than ignoring or misfiring skills."
+            },
+            {
+              "id": "arc_q2_c4",
+              "title": "Skills have team DRIs and are periodically audited/pruned to prevent skill sprawl",
+              "description": "Each skill ships with its own evals and is maintained/pruned (e.g., via /skill-creator and /skill-doctor) to remove dead weight."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "arc_q2_c1 && arc_q2_c2 && arc_q2_c3 && arc_q2_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "arc_q2_c1 && arc_q2_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Move domain SOPs out of the core system prompt into progressively disclosed Skills, put reference facts behind search tools, and assign team DRIs with skill-level evals and periodic pruning."
+        },
+        {
+          "id": "arc_q3",
+          "code": "ARC-03",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Are MCP tools designed around agent tasks with deferred loading and in-tool guardrails?",
+          "description": "Mirroring raw REST endpoints leads to bloated tool lists (>30–50 tools) where tool selection degrades. Well-designed tools encapsulate mechanical logic, preconditions, and per-user permission checks.",
+          "sources": [
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "arc_q3_c1",
+              "title": "Tools are grouped by agent task / user intent rather than 1:1 API endpoint mirrors",
+              "description": "MCP servers are organized by source system, exposing cohesive task-shaped tools with clean schemas."
+            },
+            {
+              "id": "arc_q3_c2",
+              "title": "Active tool definitions stay lean or use Tool Search with deferred loading",
+              "description": "Avoids loading >30–50 tool definitions simultaneously into the system prompt."
+            },
+            {
+              "id": "arc_q3_c3",
+              "title": "Hard preconditions, validation, and per-user permission checks live inside the tools",
+              "description": "Tools validate required prior outputs and user entitlements, returning plain-text actionable refusals the model can reason over."
+            },
+            {
+              "id": "arc_q3_c4",
+              "title": "Mechanical work (payload construction, stream parsing, cheap entity resolution) stays in code",
+              "description": "Deterministic formatting and glue code execute reliably inside tools rather than wasting model tokens."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "arc_q3_c1 && arc_q3_c2 && arc_q3_c3 && arc_q3_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "arc_q3_c1 && arc_q3_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Refactor 1:1 API wrappers into task-oriented MCP tools, enable Tool Search with deferred loading when exceeding ~30 tools, and enforce preconditions and user permissions inside tools with clear error messages."
+        },
+        {
+          "id": "arc_q4",
+          "code": "ARC-04",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Does a small central team own the system prompt and end-to-end quality bar?",
+          "description": "When every contributing team edits the system prompt directly, organizations end up with a 'Frankenprompt' full of conflicting instructions, inconsistent voice, and watered-down localized evals.",
+          "sources": [
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+          ],
+          "choices": [
+            {
+              "id": "arc_q4_c1",
+              "title": "One small central team owns the core system prompt and agent voice",
+              "description": "Prevent ad-hoc edits by routing all core system prompt changes through a single owning team."
+            },
+            {
+              "id": "arc_q4_c2",
+              "title": "Domain teams contribute via vetted skills, tools, and skill-level evals",
+              "description": "Teams shift ownership from standalone subagents to modular skills and MCP tools."
+            },
+            {
+              "id": "arc_q4_c3",
+              "title": "Every new skill, tool, and eval is vetted against the shared end-to-end eval before shipping",
+              "description": "Central gatekeeping ensures local improvements do not cause regressions elsewhere in the agent."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "arc_q4_c1 && arc_q4_c2 && arc_q4_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "arc_q4_c1 || arc_q4_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Establish a small central platform/quality team that owns the system prompt and shared end-to-end eval suite, while domain teams own their respective skills, tools, and local evals."
+        },
+        {
+          "id": "arc_q5",
+          "code": "ARC-05",
+          "phase": "Phase 3: Build & Prove",
+          "title": "How do you manage context window overhead, prompt caching, and long-session compaction?",
+          "description": "System prompts, tool definitions, and memory files are loaded on every run. Unmanaged context growth drives up latency and cost and causes critical details to be lost during compaction.",
+          "sources": [
+            "building-always-on-agents",
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+          ],
+          "choices": [
+            {
+              "id": "arc_q5_c1",
+              "title": "Initial per-run context overhead (prompt, tools, memory indexes) is kept lean",
+              "description": "Only compact indexes of skills, tools, and memory files load at startup; full details are pulled on demand."
+            },
+            {
+              "id": "arc_q5_c2",
+              "title": "Prompt caching is enabled on stable context prefixes",
+              "description": "Static system prompts, tool definitions, and stable instructions leverage prompt caching to cut cost and latency."
+            },
+            {
+              "id": "arc_q5_c3",
+              "title": "Session compaction or session rollover strategy is defined for long-running work",
+              "description": "Sessions compact older messages or start fresh sessions before hitting context limits."
+            },
+            {
+              "id": "arc_q5_c4",
+              "title": "Critical state is persisted to durable memory before compaction or session end",
+              "description": "Because compaction loses detail, important facts and task progress are written to memory along the way."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "arc_q5_c1 && arc_q5_c2 && arc_q5_c3 && arc_q5_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "arc_q5_c1 && arc_q5_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Audit initial context overhead, enable prompt caching on stable prefixes, and implement explicit compaction/rollover rules paired with durable memory writes so critical state survives."
+        }
+      ]
+    },
+    {
+      "id": "platformAndRuntime",
+      "name": "Platform, Stateful Runtime & Always-On Primitives",
+      "description": "Build a reusable agent platform (MCP gateway, sandboxed runtime, observability) and—for proactive or always-on agents—durable inbox, timer, memory, and outbox primitives.",
+      "questions": [
+        {
+          "id": "plt_q1",
+          "code": "PLT-01",
+          "phase": "Phase 2: Discover & Design",
+          "title": "Are you building on a reusable enterprise/BU agent platform rather than bespoke per-agent infrastructure?",
+          "description": "Designing a new platform for every agent wastes months. One shared runtime, MCP gateway, and observability stack per enterprise or business unit compounds speed across every subsequent agent.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "building-always-on-agents"
+          ],
+          "choices": [
+            {
+              "id": "plt_q1_c1",
+              "title": "Hosting model (Claude Managed Agents, self-hosted Managed Agents, or custom) is chosen based on real constraints",
+              "description": "Decision accounts for data residency, existing platform team skills, operational capacity, and handover ownership."
+            },
+            {
+              "id": "plt_q1_c2",
+              "title": "Shared MCP gateway and reusable MCP servers are designed per source system",
+              "description": "Connectors built for the first agent can be reused by future agents in the same business unit."
+            },
+            {
+              "id": "plt_q1_c3",
+              "title": "Container lifecycle, session state storage, and observability are built into the platform early",
+              "description": "Full execution traces (tool calls, reasoning, latency, tokens) and session logs are captured from day one."
+            },
+            {
+              "id": "plt_q1_c4",
+              "title": "Harness, sandbox, and session log are decoupled for fault recovery",
+              "description": "If a sandbox or worker crashes, another can be provisioned and resume from the last event in the session log."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "plt_q1_c1 && plt_q1_c2 && plt_q1_c3 && plt_q1_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "plt_q1_c1 && plt_q1_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Select a hosting model (Claude Managed Agents, self-hosted Managed Agents, or custom SDK runtime) aligned with data residency and ops capacity. Standardize MCP servers, session storage, and tracing so the platform carries over to future agents."
+        },
+        {
+          "id": "plt_q2",
+          "code": "PLT-02",
+          "phase": "Phase 2: Discover & Design",
+          "title": "For event-driven or always-on agents, do you decouple triggers via a durable Event Inbox?",
+          "description": "Having webhooks or schedules invoke the agent directly causes competing concurrent runs and dropped events on crashes. A durable Event Inbox ensures reliability and single-worker serialization.",
+          "sources": [
+            "building-always-on-agents"
+          ],
+          "choices": [
+            {
+              "id": "plt_q2_c1",
+              "title": "All event sources write to a durable Event Inbox (with status tracking and deduplication)",
+              "description": "Webhooks, user messages, and background jobs append deduplicated rows to durable storage rather than invoking the agent directly."
+            },
+            {
+              "id": "plt_q2_c2",
+              "title": "HTTP handlers acknowledge events quickly and defer deep checks to the run",
+              "description": "Avoids webhook provider timeouts while deferring heavy validation (such as prompt-injection checks) to the worker run."
+            },
+            {
+              "id": "plt_q2_c3",
+              "title": "Only one active worker processes an inbox at a time, using the inbox as source of truth",
+              "description": "Prevents race conditions and duplicate work; crashed workers allow a replacement to pick up pending events safely."
+            },
+            {
+              "id": "plt_q2_c4",
+              "title": "Worker batches pending events and routes continuations to existing sessions",
+              "description": "Rapid sequential messages merge into one run; replies resume existing sessions while new topics open new sessions."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "plt_q2_c1 && plt_q2_c2 && plt_q2_c3 && plt_q2_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "plt_q2_c1 && plt_q2_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Introduce a durable Event Inbox (e.g., relational DB table per user/entity) with a fast-acking handler and single-active-worker pattern that batches pending events. Mark N/A for purely synchronous, single-turn user-prompted agents."
+        },
+        {
+          "id": "plt_q3",
+          "code": "PLT-03",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How are proactive timers (follow-ups and recurring schedules) stored and fired?",
+          "description": "Proactive agents need to wake themselves up for deadlines and cadences without polluting the Event Inbox with future-dated items.",
+          "sources": [
+            "building-always-on-agents"
+          ],
+          "choices": [
+            {
+              "id": "plt_q3_c1",
+              "title": "Timers live in a durable store separate from the Event Inbox",
+              "description": "Event Inbox holds only ready-to-work events; future follow-ups and schedules live in a dedicated timer store."
+            },
+            {
+              "id": "plt_q3_c2",
+              "title": "Schema distinguishes one-shot follow-ups from recurring schedules",
+              "description": "Follow-ups mark done when fired; recurring schedules advance their due time to the next occurrence."
+            },
+            {
+              "id": "plt_q3_c3",
+              "title": "A dedicated scheduler (or durable execution engine / scheduled deployment) enqueues due events",
+              "description": "Scheduler polls due timers, updates timer state atomically, and pushes an event into the inbox (or starts a scheduled session)."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "plt_q3_c1 && plt_q3_c2 && plt_q3_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "plt_q3_c1 && plt_q3_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Separate durable timer storage from the Event Inbox and use a scheduler or Claude Managed Agents scheduled deployments to enqueue due events cleanly. Mark N/A if the agent is strictly reactive."
+        },
+        {
+          "id": "plt_q4",
+          "code": "PLT-04",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How does durable cross-session memory maintain continuity without duplicating systems of record?",
+          "description": "Stateful agents working across disjointed runs need durable memory that outlives workers, stores only what cannot be looked up elsewhere, and stays curated over time.",
+          "sources": [
+            "building-always-on-agents"
+          ],
+          "choices": [
+            {
+              "id": "plt_q4_c1",
+              "title": "Memory lives in durable storage (DB, object store, or Managed Agents memory store) that outlives workers",
+              "description": "Memory files are versioned and synced across runs rather than tied to ephemeral container disks."
+            },
+            {
+              "id": "plt_q4_c2",
+              "title": "Memory stores only what cannot be looked up again (using pointers for external records)",
+              "description": "Avoids stale copies of issue trackers or CRM records by saving pointers instead of duplicating data."
+            },
+            {
+              "id": "plt_q4_c3",
+              "title": "Memory is structured into clear categories (user instructions, user notes, past messages, task progress)",
+              "description": "Always loads user instructions and recent message context; uses lightweight indexes for larger notes and task-progress files."
+            },
+            {
+              "id": "plt_q4_c4",
+              "title": "Periodic memory curation ('dreaming') or pruning removes outdated entries",
+              "description": "Background review consolidates patterns across sessions and replaces stale or contradictory memories."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "plt_q4_c1 && plt_q4_c2 && plt_q4_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "plt_q4_c1 && (plt_q4_c2 || plt_q4_c3)",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Persist structured memory files (instructions, indexed notes, past messages, task progress) in durable storage, store pointers to external systems of record, and schedule periodic memory curation. Mark N/A for stateless single-run agents."
+        },
+        {
+          "id": "plt_q5",
+          "code": "PLT-05",
+          "phase": "Phase 3: Build & Prove",
+          "title": "How are background agent outputs delivered, paced, and tuned to avoid user noise?",
+          "description": "Background and always-on agents should deliver concise outcomes rather than raw step-by-step streams, with pacing and evals that tune notification frequency.",
+          "sources": [
+            "building-always-on-agents",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "plt_q5_c1",
+              "title": "Run completion explicitly supports three outcomes: send, stay silent, or defer for approval",
+              "description": "Agent can choose not to message the user when nothing actionable happened."
+            },
+            {
+              "id": "plt_q5_c2",
+              "title": "A durable Outbox and dispatcher handle delivery pacing and retry recovery when needed",
+              "description": "Outgoing messages are buffered and dispatched reliably rather than lost on transient delivery failures."
+            },
+            {
+              "id": "plt_q5_c3",
+              "title": "Notification volume starts quiet and is tuned with evals to balance noise vs. missed alerts",
+              "description": "Agent earns user attention over time rather than spamming low-value updates."
+            },
+            {
+              "id": "plt_q5_c4",
+              "title": "Production smoke tests verify end-to-end tool connectivity, triggers, and output UI before shadow mode",
+              "description": "Confirmed the deployed agent reaches every production tool and renders outputs in the target user interface."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "plt_q5_c1 && plt_q5_c3 && plt_q5_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "plt_q5_c1 && plt_q5_c4",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Allow runs to end silently when no action is needed, use an Outbox + dispatcher if pacing or delivery retries are required, tune notification thresholds via evals, and run a full production smoke test before shadow mode."
+        }
+      ]
+    },
+    {
+      "id": "securityAndGovernance",
+      "name": "Security, Permissions & Governance",
+      "description": "Protect credentials, enforce least-privilege sandboxing, gate high-risk actions with classifiers or deferred human approvals, and maintain full audit traceability.",
+      "questions": [
+        {
+          "id": "sec_q1",
+          "code": "SEC-01",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How are runtime sandboxing, network egress, and sensitive credentials isolated from the agent?",
+          "description": "Agents executing tools or code must run in isolated sandboxes and never directly hold raw user passwords or production API tokens in their execution environment.",
+          "sources": [
+            "building-always-on-agents",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "sec_q1_c1",
+              "title": "Agent and tool execution run inside an isolated, network-restricted sandbox",
+              "description": "Container/sandbox isolation restricts filesystem and network access strictly to approved endpoints."
+            },
+            {
+              "id": "sec_q1_c2",
+              "title": "Credentials are injected by an external proxy or Vault outside the agent environment",
+              "description": "Agent sends credential-less requests; an external proxy (or Managed Agents Vault) injects tokens before forwarding."
+            },
+            {
+              "id": "sec_q1_c3",
+              "title": "Model access path is formally approved for the workload's data classification",
+              "description": "Claude API / Bedrock / Vertex / Claude Code endpoint is approved for source code, customer data, or regulated records."
+            },
+            {
+              "id": "sec_q1_c4",
+              "title": "Secrets and PII are scrubbed or masked from non-production branches and eval datasets",
+              "description": "Data handling policy is settled before any sensitive data moves into evals, staging, or modernization branches."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "sec_q1_c1 && sec_q1_c2 && sec_q1_c3 && sec_q1_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "sec_q1_c1 && sec_q1_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Move all credentials out of the agent sandbox into an external credential-injecting proxy or Managed Agents Vault, enforce strict network egress rules, confirm approved model endpoints, and mask PII/secrets in eval and dev environments."
+        },
+        {
+          "id": "sec_q2",
+          "code": "SEC-02",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How are agent identity, least-privilege entitlements, and read/write boundaries enforced?",
+          "description": "Over-privileged agents turn prompt injections or model mistakes into production incidents. Entitlements must be explicitly scoped and enforced at the tool/system boundary.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects",
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+          ],
+          "choices": [
+            {
+              "id": "sec_q2_c1",
+              "title": "Explicit read, write, and human-only boundaries are defined per system",
+              "description": "Every connected system has documented entitlements separating read access, permitted writes, and strictly human-only actions."
+            },
+            {
+              "id": "sec_q2_c2",
+              "title": "Least-privilege enforcement is technical (not just prompt instructions)",
+              "description": "For example, coding agents write only to modernization branches with no production credentials; tools enforce per-user permissions."
+            },
+            {
+              "id": "sec_q2_c3",
+              "title": "Agent has a distinct identity separate from generic admin service accounts",
+              "description": "All agent reads and writes are attributable to the agent identity (and/or delegated user) in system audit logs."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "sec_q2_c1 && sec_q2_c2 && sec_q2_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "sec_q2_c1 && sec_q2_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Define a formal entitlement matrix (read vs. write vs. human-only), provision a dedicated least-privilege agent identity, and enforce per-user/per-branch access checks in tools and IAM—never rely on system prompts alone."
+        },
+        {
+          "id": "sec_q3",
+          "code": "SEC-03",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How do you govern autonomous vs. human-approved tool calls (classifiers and deferred calls)?",
+          "description": "Unattended and high-impact agents need layered runtime permissioning: auto-mode classifiers to block dangerous actions and non-blocking deferred tool calls for irreversible decisions.",
+          "sources": [
+            "building-always-on-agents",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "sec_q3_c1",
+              "title": "Every tool call is classified into proceed automatically, block, or require human approval",
+              "description": "Clear permission policy maps each tool and parameter risk tier to an execution mode."
+            },
+            {
+              "id": "sec_q3_c2",
+              "title": "Auto-mode / safety classifiers review higher-risk actions at runtime",
+              "description": "Classifiers intercept and block dangerous actions so Claude can recover with a safer approach without constant human nags."
+            },
+            {
+              "id": "sec_q3_c3",
+              "title": "Irreversible or high-risk actions use non-blocking deferred tool calls for HITL approval",
+              "description": "Session pauses mid-call, presents an interactive approval request to the user, frees the worker for other events, and resumes on reply."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "sec_q3_c1 && sec_q3_c2 && sec_q3_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "sec_q3_c1 && (sec_q3_c2 || sec_q3_c3)",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Implement tiered runtime permission policies (or Claude Managed Agents permission policies): automate safe reads, guard medium-risk actions with classifiers, and pause irreversible actions via deferred tool calls."
+        },
+        {
+          "id": "sec_q4",
+          "code": "SEC-04",
+          "phase": "Phase 2: Discover & Design",
+          "title": "How do you defend against prompt injection and untrusted external content?",
+          "description": "Agents processing external emails, webhooks, documents, or web pages face prompt-injection risks that can hijack tool calls or poison persistent memory.",
+          "sources": [
+            "building-always-on-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "sec_q4_c1",
+              "title": "External inputs undergo prompt-injection screening during run execution",
+              "description": "Untrusted payloads are inspected before triggering privileged tool calls."
+            },
+            {
+              "id": "sec_q4_c2",
+              "title": "Memory stores are attached read-only when processing untrusted external content",
+              "description": "Prevents malicious external inputs from writing poisoned instructions into persistent agent memory."
+            },
+            {
+              "id": "sec_q4_c3",
+              "title": "New dependencies, generated code, and external outputs pass automated security/license scans",
+              "description": "Static analysis, vulnerability scanning, and license checks gate any code or artifact the agent produces."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "sec_q4_c1 && sec_q4_c2 && sec_q4_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "sec_q4_c1 || sec_q4_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Add prompt-injection defenses inside the run pipeline, mount memory stores read-only during sessions that ingest untrusted external data, and gate agent-produced code/dependencies with automated vulnerability and license checks."
+        },
+        {
+          "id": "sec_q5",
+          "code": "SEC-05",
+          "phase": "Phase 4: Go Live",
+          "title": "Are compliance reviews parallelized early and is every agent decision auditable end-to-end?",
+          "description": "Running the first security or compliance review the week before go-live derails launches. Regulated enterprises also require full traceability linking every output to its agent transcript and evidence.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "sec_q5_c1",
+              "title": "Security, risk, and compliance reviews run in parallel from Phase 1/2",
+              "description": "Governance stakeholders review the ARD and acceptance criteria early rather than surprising the team at go-live."
+            },
+            {
+              "id": "sec_q5_c2",
+              "title": "Every agent action/PR is linked to its full transcript, versioned prompts, and verification evidence",
+              "description": "Auditors can trace any production outcome back to the exact agent version, tool calls, reasoning, and certificate/eval pass."
+            },
+            {
+              "id": "sec_q5_c3",
+              "title": "Governance documentation and SOPs are updated to reflect the agentic workflow before go-live",
+              "description": "Compliance artifacts accurately describe the new human+agent control environment."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "sec_q5_c1 && sec_q5_c2 && sec_q5_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "sec_q5_c1 && sec_q5_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Engage risk/compliance on day one, link every production output or PR to immutable transcripts and versioned releases, and update enterprise governance documentation prior to go-live sign-off."
+        }
+      ]
+    },
+    {
+      "id": "evalsAndOperations",
+      "name": "Evaluations, Production Proof & Operations",
+      "description": "Prove agent quality on production-faithful evals, hillclimb systematically, validate in shadow mode, optimize token economics, and sustain performance over time.",
+      "questions": [
+        {
+          "id": "evo_q1",
+          "code": "EVO-01",
+          "phase": "Phase 3: Build & Prove",
+          "title": "Is your golden evaluation dataset built from production-faithful snapshots with a held-out set?",
+          "description": "Agents built on synthetic or cherry-picked offline data hit painful surprises in production. Production-faithful snapshots, locked versions, rationales, and a held-out set prevent overfitting.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+          ],
+          "choices": [
+            {
+              "id": "evo_q1_c1",
+              "title": "Evals use uncleaned snapshots of live production systems (via mock MCPs) matching production proportions",
+              "description": "Preserves real-world messiness and covers common paths, edge cases, and hard variants (not synthetic data beyond day-zero prototypes)."
+            },
+            {
+              "id": "evo_q1_c2",
+              "title": "Every eval case preserves SME rationale (not just pass/fail labels) and is version-locked",
+              "description": "Rationales explain why an answer is right/wrong, and version locking ensures score deltas reflect agent changes rather than dataset drift."
+            },
+            {
+              "id": "evo_q1_c3",
+              "title": "A held-out evaluation set is reserved for pre-release checks to prevent overfitting",
+              "description": "Cases never used during hillclimbing verify that prompt/skill tuning generalizes to unseen tasks."
+            },
+            {
+              "id": "evo_q1_c4",
+              "title": "Acceptance criteria are encoded into cost-weighted code and rubric graders with an SME review UI",
+              "description": "One-command harness grades all cases, weights missed critical errors higher than false alarms, and lets SMEs give plain-text feedback without touching code."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "evo_q1_c1 && evo_q1_c2 && evo_q1_c3 && evo_q1_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "evo_q1_c1 && evo_q1_c4",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Build a versioned golden dataset from live production snapshots served through mock MCP servers (start with even 10 golden cases via /claude-api build-eval), capture SME rationales in a simple review UI, reserve a held-out set, and weight graders by error cost."
+        },
+        {
+          "id": "evo_q2",
+          "code": "EVO-02",
+          "phase": "Phase 3: Build & Prove",
+          "title": "Do you hillclimb systematically by clustering trace failures and shipping versioned releases?",
+          "description": "Patching prompts one anecdote at a time overfits the agent and causes silent regressions. Systematic hillclimbing runs multi-trial evals, clusters root causes across traces, and fixes the biggest failure mode first.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+          ],
+          "choices": [
+            {
+              "id": "evo_q2_c1",
+              "title": "Each hillclimb round runs the full eval set (with multiple trials for non-determinism)",
+              "description": "Catches intermittent failures (e.g., 1-in-2 regressions) and checks which specific tasks flipped rather than only aggregate scores."
+            },
+            {
+              "id": "evo_q2_c2",
+              "title": "Full execution traces are reviewed and clustered by failure mode before patching",
+              "description": "SMEs and Claude Code analyze trajectories to fix the most common root cause first rather than the most recent anecdote."
+            },
+            {
+              "id": "evo_q2_c3",
+              "title": "Ground-truth labels are also audited and corrected when the agent surfaces stale policy",
+              "description": "Disagreements are checked against current policy so the golden dataset itself stays accurate."
+            },
+            {
+              "id": "evo_q2_c4",
+              "title": "Hillclimbing has a defined budget/stop rule and ships versioned releases",
+              "description": "Uses a fast subset for quick checks, reserves full runs for confirmation, and tracks exact agent versions against scores."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "evo_q2_c1 && evo_q2_c2 && evo_q2_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "evo_q2_c1 && evo_q2_c2",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Adopt a structured hillclimb loop (or /claude-api hillclimb): run multi-trial evals, cluster trace failures with Claude Code, patch prompts/skills/tools for the top cluster, audit ground truth, and tag versioned releases under a defined eval budget."
+        },
+        {
+          "id": "evo_q3",
+          "code": "EVO-03",
+          "phase": "Phase 3: Build & Prove",
+          "title": "Are you proving the agent in production shadow mode (or a small end-to-end pilot) before full cutover?",
+          "description": "Test environments never surface all real integration quirks, latency spikes, or data edge cases. Running in production shadow mode alongside the current process proves readiness with zero customer risk.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents",
+            "how-to-prepare-for-ai-driven-code-modernization-projects"
+          ],
+          "choices": [
+            {
+              "id": "evo_q3_c1",
+              "title": "Agent runs in production shadow mode on live cases without acting on outputs",
+              "description": "Reaches shadow mode as early as possible to validate live integrations, latency, and real-world edge cases."
+            },
+            {
+              "id": "evo_q3_c2",
+              "title": "SMEs grade both the agent and the current human process on the exact same rubric",
+              "description": "Produces apples-to-apples evidence comparing agent performance to the existing baseline."
+            },
+            {
+              "id": "evo_q3_c3",
+              "title": "Every shadow-mode or pilot error is fed back into the golden dataset",
+              "description": "Live mistakes continuously strengthen the regression suite before go-live."
+            },
+            {
+              "id": "evo_q3_c4",
+              "title": "For modernization/batch runs, an end-to-end pilot on a small partition proves promotion policy and cost",
+              "description": "Fixes workflow and review bottlenecks while cheap before scaling across the full codebase."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "evo_q3_c1 && evo_q3_c2 && evo_q3_c3",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "(evo_q3_c1 || evo_q3_c4) && evo_q3_c3",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Promote the agent into production shadow mode as early as possible, grade agent and current-process outputs on the same rubric, and feed every discovered error back into the golden dataset before requesting go-live sign-off."
+        },
+        {
+          "id": "evo_q4",
+          "code": "EVO-04",
+          "phase": "Phase 3: Build & Prove",
+          "title": "How are you measuring and optimizing token economics, latency, and model tiering?",
+          "description": "Verification, retries, and unoptimized context can dominate token spend. Measuring cost per case during pilots and shadow mode lets teams optimize systematically without sacrificing quality.",
+          "sources": [
+            "how-to-prepare-for-ai-driven-code-modernization-projects",
+            "building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "evo_q4_c1",
+              "title": "Token usage and cost per case are measured in pilot/shadow mode and extrapolated",
+              "description": "Establishes a realistic cost floor (identifying unknowns like live reconciliation) and sets cost-per-case alerts."
+            },
+            {
+              "id": "evo_q4_c2",
+              "title": "Expensive verification checks sit behind cheaper deterministic gates",
+              "description": "Fast, cheap checks (lint, compile, schema validation) fail early before triggering heavy model-based verification."
+            },
+            {
+              "id": "evo_q4_c3",
+              "title": "Model tiering and retry rates are analyzed empirically",
+              "description": "Balances Sonnet for high-volume mechanical steps vs. frontier models for hard reasoning/adversarial review—checking that cheap retries don't cost more than one strong pass."
+            },
+            {
+              "id": "evo_q4_c4",
+              "title": "Cost optimization changes (caching, token trimming, effort) are tested one at a time against evals",
+              "description": "Uses profiling (e.g., /claude-api cost-optimize) to cut cost and latency while verifying zero quality regression."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "evo_q4_c1 && evo_q4_c2 && evo_q4_c3 && evo_q4_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "evo_q4_c1 && (evo_q4_c2 || evo_q4_c3)",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Instrument token spend and latency per case during pilot/shadow mode, gate heavy verification behind cheap checks, analyze retry rates across model tiers, and apply cost optimizations one change at a time against your eval suite."
+        },
+        {
+          "id": "evo_q5",
+          "code": "EVO-05",
+          "phase": "Phase 4–5: Go Live & Sustain",
+          "title": "Are go-live ownership, phased rollout, rollback triggers, and ongoing maintenance established?",
+          "description": "Go-live stalls when no single owner can make the go/no-go call or operations aren't ready. Post-launch, agents degrade quickly without a named owner, regression evals, and SOP synchronization.",
+          "sources": [
+            "how-anthropics-engineers-turn-ideas-into-ai-agents"
+          ],
+          "choices": [
+            {
+              "id": "evo_q5_c1",
+              "title": "A single decision owner makes the evidence-backed go/no-go call",
+              "description": "Avoids decision paralysis by designating one accountable sign-off owner using the pre-agreed acceptance criteria."
+            },
+            {
+              "id": "evo_q5_c2",
+              "title": "Phased rollout, in-flight cutover plan, and on-call rollback trigger are defined",
+              "description": "Starts with best-performing case types, gradually reduces human review based on agreed evidence, and has a concrete rollback trigger actionable without a meeting."
+            },
+            {
+              "id": "evo_q5_c3",
+              "title": "User training and change management explicitly normalize overriding and escalating the agent",
+              "description": "Users understand what the agent does/doesn't do, why it helps their day, and that overriding it is expected."
+            },
+            {
+              "id": "evo_q5_c4",
+              "title": "Named tech + SME owners run ongoing sampled QA, drift/cost alerts, and SOP-to-agent sync",
+              "description": "Agent enters standard CI/CD release governance; live errors feed the golden dataset; model upgrades become routine eval-gated changes; SOP and agent instructions stay in lockstep."
+            }
+          ],
+          "riskRules": [
+            {
+              "condition": "evo_q5_c1 && evo_q5_c2 && evo_q5_c3 && evo_q5_c4",
+              "risk": "NO_RISK"
+            },
+            {
+              "condition": "evo_q5_c1 && evo_q5_c2 && evo_q5_c4",
+              "risk": "MEDIUM_RISK"
+            },
+            {
+              "condition": "default",
+              "risk": "HIGH_RISK"
+            }
+          ],
+          "improvementPlan": "Name one go/no-go decision owner and post-launch tech + SME owners before launch. Document an unambiguous rollback trigger, deliver role-specific change management, integrate prompt/model changes into standard release pipelines, and keep SOPs and agent instructions updated together."
+        }
+      ]
+    }
+  ]
+}

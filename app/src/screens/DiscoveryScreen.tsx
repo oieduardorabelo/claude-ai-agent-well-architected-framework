@@ -187,9 +187,7 @@ export function DiscoveryScreen({
               <span className="font-medium text-[#BC5E3F]">
                 Pillar {pillarIndex + 1}: {pillar.name}
               </span>
-              <span>·</span>
-              <span className="font-mono">{question.code}</span>
-              <span>·</span>
+              <span className="font-mono text-[#8A877F]">({question.code})</span>
               <span>{question.phase}</span>
             </div>
             <RiskPill risk={risk} />

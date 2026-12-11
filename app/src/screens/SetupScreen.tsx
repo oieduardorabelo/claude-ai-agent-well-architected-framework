@@ -29,8 +29,8 @@ export function SetupScreen({
           Claude AI Agent Well-Architected Review
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#5E5D59]">
-          A blame-free architectural discovery across six pillars—from use case fit and acceptance
-          criteria to single-loop design, permissions, evals, and production operations.
+          A practical review across six pillars to check if your agent idea is ready to build,
+          test, and run in production on Claude.
         </p>
       </div>
 
@@ -160,7 +160,7 @@ export function SetupScreen({
 
         <div className="flex items-center justify-between border-t border-[#EEEAE0] pt-6">
           <div className="text-xs text-[#7C7A74]">
-            6 Pillars · 30 Questions · Auto-saved locally
+            6 pillars, 30 questions, saved in your browser
           </div>
           <button
             type="button"

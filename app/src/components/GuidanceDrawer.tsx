@@ -25,7 +25,7 @@ export function GuidanceDrawer({ question, open, onClose }: GuidanceDrawerProps)
         <div className="flex items-center justify-between border-b border-[#E5E1D6] px-6 py-4">
           <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#6B6963] uppercase">
             <BookOpen className="h-3.5 w-3.5 text-[#D97757]" />
-            <span>Field Guidance · {question.code}</span>
+            <span>Field Guidance ({question.code})</span>
           </div>
           <button
             type="button"

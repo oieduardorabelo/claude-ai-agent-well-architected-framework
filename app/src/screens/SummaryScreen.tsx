@@ -43,17 +43,17 @@ export function SummaryScreen({
   const visibleItems =
     tab === 'HIGH_RISK' ? highItems : tab === 'MEDIUM_RISK' ? medItems : reviewedItems;
 
-  let gateTitle = 'Discovery In Progress';
-  let gateBody = `${stats.total - stats.answered} questions remain unanswered. Complete the review to finalize the phase-gate recommendation.`;
+  let gateTitle = 'Discovery in progress';
+  let gateBody = `${stats.total - stats.answered} questions are still open. Finish the review to see the final recommendation.`;
   if (stats.answered === stats.total && stats.high === 0 && stats.med <= 3) {
-    gateTitle = 'Ready to Advance';
-    gateBody = 'No High-Risk Issues detected. Proceed to the next phase while tracking any remaining Medium-Risk items.';
+    gateTitle = 'Ready to move forward';
+    gateBody = 'No high risk issues found. You can move to the next phase and track the remaining medium risk items.';
   } else if (stats.high > 0) {
-    gateTitle = `Remediate ${stats.high} High-Risk Issue${stats.high > 1 ? 's' : ''} Before Gate Sign-Off`;
-    gateBody = 'Assign owners and firm dates to all High-Risk items before committing full build capacity or production launch.';
+    gateTitle = `Fix ${stats.high} high risk issue${stats.high > 1 ? 's' : ''} first`;
+    gateBody = 'Assign owners and dates to the high risk items before starting a full build or going live.';
   } else if (stats.answered > 0 && stats.med > 0) {
-    gateTitle = `Conditional Readiness · ${stats.med} Medium-Risk Item${stats.med > 1 ? 's' : ''}`;
-    gateBody = 'No High-Risk blockers found. Track Medium-Risk items in the remediation backlog alongside iteration.';
+    gateTitle = `Mostly ready (${stats.med} medium risk item${stats.med > 1 ? 's' : ''})`;
+    gateBody = 'No high risk blockers found. Track the medium risk items in your backlog as you build.';
   }
 
   const m = state.meta;
@@ -72,7 +72,7 @@ export function SummaryScreen({
           <p className="mt-1 text-xs text-[#6B6963]">
             {[m.client, m.type, m.stage, m.dri ? `DRI: ${m.dri}` : '', m.date]
               .filter(Boolean)
-              .join('  ·  ')}
+              .join(' / ')}
           </p>
         </div>
 
@@ -165,7 +165,7 @@ export function SummaryScreen({
                   <div className="bg-[#C4C0B6]" style={{ width: `${(ps.na / ps.total) * 100}%` }} />
                 </div>
                 <div className="text-right text-[11px] text-[#6B6963]">
-                  {ps.high} HRI · {ps.med} MRI · {ps.ok} OK
+                  {ps.high} high, {ps.med} med, {ps.ok} ok
                 </div>
               </div>
             );
@@ -237,8 +237,8 @@ export function SummaryScreen({
                   </div>
 
                   <p className="mb-2 text-[11px] text-[#7C7A74]">
-                    {pillar.name} · {question.phase}
-                    {ans.owner ? ` · Owner: ${ans.owner}` : ''}
+                    {pillar.name}, {question.phase}
+                    {ans.owner ? `, Owner: ${ans.owner}` : ''}
                   </p>
 
                   {(risk === 'HIGH_RISK' || risk === 'MEDIUM_RISK') && (
@@ -250,8 +250,8 @@ export function SummaryScreen({
 
                   {(risk === 'HIGH_RISK' || risk === 'MEDIUM_RISK') && unmet.length > 0 && (
                     <p className="mt-1.5 text-[11.5px] text-[#6B6963]">
-                      <strong className="font-medium text-[#4A4843]">Unmet practices: </strong>
-                      {unmet.map((u) => u.title).join('; ')}
+                      <strong className="font-medium text-[#4A4843]">Missing items: </strong>
+                      {unmet.map((u) => u.title).join(', ')}
                     </p>
                   )}
 

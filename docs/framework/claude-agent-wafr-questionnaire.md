@@ -1,6 +1,6 @@
 # Claude AI Agent Well-Architected Review (WAFR)
 
-> A Well-Architected Framework and client discovery questionnaire for taking AI agent ideas from intake and design through evaluation, production proof, and sustained operations on the Claude Platform. Grounded in Anthropic Forward Deployed Engineering and Applied AI field practices.
+> A review guide and client discovery questionnaire for taking AI agent ideas from planning to production on Claude, based on Anthropic engineering practices.
 
 Modeled on the **AWS Well-Architected Framework Review (WAFR)** and its **Custom Lens** methodology, this questionnaire turns Anthropic's field-tested agent engineering practices into a collaborative, blame-free discovery review for taking AI agent ideas into production on the Claude Platform.
 
@@ -27,31 +27,31 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 
 | # | Pillar | Questions | Core Focus |
 | --- | --- | --- | --- |
-| 1 | **Use Case Fit & Organizational Readiness** | 5 | Evaluate whether the problem is genuinely agent-shaped, commercially viable, and organizationally ready to build before committing an engineering team. |
-| 2 | **Discovery, Specification & Acceptance Bar** | 5 | Capture how work is actually done today, reimagine the target workflow, and lock written acceptance criteria or automated verification certificates before building. |
-| 3 | **Agent Architecture & Context Engineering** | 5 | Favor a disciplined single-agent loop with progressive disclosure of skills and tools, avoiding Conway's-law subagent sprawl, Frankenprompts, and rigid harnesses. |
-| 4 | **Platform, Stateful Runtime & Always-On Primitives** | 5 | Build a reusable agent platform (MCP gateway, sandboxed runtime, observability) and—for proactive or always-on agents—durable inbox, timer, memory, and outbox primitives. |
-| 5 | **Security, Permissions & Governance** | 5 | Protect credentials, enforce least-privilege sandboxing, gate high-risk actions with classifiers or deferred human approvals, and maintain full audit traceability. |
-| 6 | **Evaluations, Production Proof & Operations** | 5 | Prove agent quality on production-faithful evals, hillclimb systematically, validate in shadow mode, optimize token economics, and sustain performance over time. |
+| 1 | **Use Case Fit and Readiness** | 5 | Check if the problem really needs an agent, makes business sense, and has what is needed to start building. |
+| 2 | **Discovery, Spec and Acceptance Bar** | 5 | Learn how the work happens today, design the new workflow, and agree on the acceptance bar before building. |
+| 3 | **Agent Architecture and Context** | 5 | Keep the agent loop simple, load skills and tools only when needed, and avoid unnecessary subagent sprawl. |
+| 4 | **Platform, Runtime and Always-On Setup** | 5 | Use a shared agent platform and, for proactive agents, set up durable inbox, timers, memory, and outbox components. |
+| 5 | **Security, Permissions and Governance** | 5 | Keep credentials outside the agent, enforce least privilege, gate risky actions, and keep a clear audit trail. |
+| 6 | **Evals, Shadow Mode and Operations** | 5 | Test on real data, improve in a disciplined loop, prove it in shadow mode, control token costs, and keep an owner after launch. |
 
 ---
 
-## Pillar 1: Use Case Fit & Organizational Readiness
+## Pillar 1: Use Case Fit and Readiness
 
-*Evaluate whether the problem is genuinely agent-shaped, commercially viable, and organizationally ready to build before committing an engineering team.*
+*Check if the problem really needs an agent, makes business sense, and has what is needed to start building.*
 
-### UCR-01: Have you ruled out simpler, non-agentic solutions step by step?
+### UCR-01: Did you rule out simpler tools before choosing an agent?
 
 - **Lifecycle Phase:** Phase 1: Prioritize
-- **Intent:** A common failure mode is building an agent for work that turns out to be deterministic once the rules are written down. Evaluate each step of the process and use the simplest tool that fits before committing to an agent.
+- **Intent:** Many teams build an agent for work that normal code can handle once the rules are clear. Look at each step and pick the simplest tool that works.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Decomposed the workflow step-by-step into deterministic vs. high-judgment steps:** Plain code handles deterministic steps, ML models handle prediction, OR solvers handle optimization, and single API calls handle one-pass classification or summarization.
-- [ ] **BP2 — Verified that existing Claude products do not already cover the workflow:** Checked whether Claude.ai, Claude Code, or an out-of-the-box product can solve the need before building a custom agent.
-- [ ] **BP3 — Confirmed multi-step orchestration and ambiguity require model reasoning:** Each case requires interpreting context, policy, or ambiguity across multiple steps and systems rather than following fixed branching rules.
-- [ ] **BP4 — Verified steerability, verifiable output, and one-sentence definability:** A written SOP/policy exists (or can be written in days), the output is structured and checkable, and the trigger, inputs, and definition of done can each be stated in one sentence.
+- [ ] **BP1 — Split the workflow into fixed steps and judgment steps:** Use normal code for fixed rules, ML for prediction, solvers for optimization, and a single API call for simple summaries.
+- [ ] **BP2 — Checked if an existing Claude product already solves it:** Verified that Claude.ai or Claude Code cannot cover the task before building a custom agent.
+- [ ] **BP3 — Confirmed the work needs reasoning across multiple steps:** Each case requires reading context, policy, or gray areas across systems instead of fixed if/else rules.
+- [ ] **BP4 — Confirmed clear SOP, checkable output, and simple scope:** There is a written SOP or someone can write one in days, the output can be checked, and you can explain the trigger, inputs, and done state in one sentence each.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -59,22 +59,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Run Anthropic's 'Should this be an agent?' technical checklist before scoping. Split the workflow into deterministic steps (code) and high-judgment steps (agent). If the trigger, inputs, and done state cannot each be defined in one sentence, narrow the scope before designing.
+**Improvement Plan:** Run the checklist before scoping the agent. Keep fixed rules in normal code and use the agent only for judgment steps. If you cannot explain the trigger, inputs, and done state in one sentence each, narrow the scope first.
 
 ---
 
-### UCR-02: Does the use case clear commercial viability, error tolerance, and durability bars?
+### UCR-02: Does the use case make business sense and handle errors safely?
 
 - **Lifecycle Phase:** Phase 1: Prioritize
-- **Intent:** Even technically agent-shaped ideas fail to deliver value if volume does not clear ROI, error modes are intolerable without compensating controls, or upcoming model releases will make the custom build obsolete.
+- **Intent:** Even when an agent can do the job, the project fails if the volume is too small, errors are too risky, or new models will replace it soon.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Measurable business value and risk-of-inaction are quantified:** Target outcome is tied to cost, cycle time, capacity, revenue, or risk reduction (including the risk of not modernizing or not automating).
-- [ ] **BP2 — Volume and frequency justify ROI including per-case token and operational cost:** Case volume is high enough to clear an ROI bar once inference, verification, and maintenance costs are accounted for.
-- [ ] **BP3 — Error tolerance and layered compensating controls are defined:** Workflow error tolerance is explicit, and layered controls (maker-checker, reconciliations, attestations) prevent a single missed check from reaching final output.
-- [ ] **BP4 — Use case durability is validated over a 12+ month horizon:** The build creates lasting organizational leverage (SOPs, evals, platform) rather than a brittle wrapper likely to be obsoleted by the next model release.
+- [ ] **BP1 — Business value and the risk of doing nothing are clear:** The goal connects to cost, speed, capacity, revenue, or risk reduction, including the risk of leaving old systems untouched.
+- [ ] **BP2 — Volume is high enough to pay back token and running costs:** The number of cases justifies the build once you include API cost, checks, and maintenance.
+- [ ] **BP3 — Error limits and backup checks are in place:** The team knows what errors are acceptable and has layered checks like human review or reconciliations.
+- [ ] **BP4 — The solution will still matter in a year:** The project builds lasting assets like SOPs, evals, and platform tools instead of a short-lived wrapper.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -82,22 +82,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Quantify baseline volume, cycle time, and cost per case. Document error tolerance and layered compensating controls with risk stakeholders. For modernization initiatives, explicitly weigh the risk of inaction (EOL runtimes, security exposure, shrinking expertise).
+**Improvement Plan:** Measure current volume, cycle time, and cost per case. Agree on error limits and backup checks with risk teams. For code modernization, write down the risk of not modernizing.
 
 ---
 
-### UCR-03: Are systems, environments, and production-like data access ready before kickoff?
+### UCR-03: Are systems, test environments, and real data access ready before kickoff?
 
 - **Lifecycle Phase:** Phase 1: Prioritize
-- **Intent:** Most schedule risk in enterprise agent builds sits in environment provisioning, system access, and data availability rather than agent coding itself.
+- **Intent:** Most delays in agent projects come from waiting on access, environments, and data, not from building the agent itself.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Source systems, APIs, credentials, and network paths are named and confirmed:** Every system the agent reads from or writes to is identified with a confirmed integration path so MCP servers are not blocked later.
-- [ ] **BP2 — A production-mirroring test environment or dedicated remote host is provisioned:** Engineers have a staging/test environment that mirrors production shape and test capacity.
-- [ ] **BP3 — Read access to live production data (with snapshotting) is approved or scheduled:** Team can snapshot live production systems for evals and shadow mode rather than relying on hand-picked historical cases or synthetic data.
-- [ ] **BP4 — Access requests and security/architecture reviews are initiated on day one:** Cross-team dependencies (infra, QA, security, compliance) are opened in parallel before build starts.
+- [ ] **BP1 — Source systems, APIs, credentials, and network paths are confirmed:** Every system the agent reads from or writes to is listed so MCP servers are not blocked later.
+- [ ] **BP2 — A test environment matching production is ready:** Engineers have a staging environment or remote host that matches how production works.
+- [ ] **BP3 — Read access to live data with snapshots is approved or scheduled:** The team can take snapshots from live systems for evals instead of relying on hand-picked or fake data.
+- [ ] **BP4 — Access requests and security reviews start on day one:** Infra, QA, security, and compliance teams are engaged early so reviews run in parallel.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -105,22 +105,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP4
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Route the use case to 'Delay' with a concrete checklist of missing prerequisites until firm dates exist for system access, test environment, and data snapshots. Kick off access requests and security reviews on day one.
+**Improvement Plan:** Delay the build until you have firm dates for system access, test environments, and data snapshots. Open security and IT requests on day one.
 
 ---
 
-### UCR-04: Are executive sponsorship, a single business DRI, and dedicated SME capacity committed?
+### UCR-04: Do you have a sponsor, one business owner, and real SME time?
 
 - **Lifecycle Phase:** Phase 1: Prioritize
-- **Intent:** Even a strong agent delivers little impact if there is no single decision-maker to settle disputed cases, SMEs lack allocated weekly time, or teams are unwilling to change how they work.
+- **Intent:** A good agent still fails if nobody can settle rule conflicts, experts have no time to review outputs, or teams refuse to change how they work.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — A single business DRI has authority to settle conflicting rules and edge cases:** One named business owner resolves disputes across teams during discovery, eval labeling, and go-live.
-- [ ] **BP2 — SMEs have dedicated, protected weekly hours for discovery and eval review:** Subject matter experts are formally allocated time—not squeezed in on top of a full day job.
-- [ ] **BP3 — An executive sponsor is committed to unblocking cross-team dependencies:** Leadership can sponsor policy shifts (such as tiered review/promotion policies) and unblock security/IT queues.
-- [ ] **BP4 — An engineer is assigned to build/deploy connectors and target users are ready for adoption:** Technical ownership for MCP/runtime integration is staffed and the receiving operations team is aligned on new ways of working.
+- [ ] **BP1 — One business owner can settle disputed rules and edge cases:** A single named person makes final calls during discovery, eval labeling, and launch.
+- [ ] **BP2 — Subject matter experts have blocked weekly hours:** SMEs have real time set aside each week for discovery and reviewing agent outputs.
+- [ ] **BP3 — An executive sponsor can unblock other teams:** Leadership backs the project and helps clear security, IT, or policy bottlenecks.
+- [ ] **BP4 — Connector engineering is staffed and users are ready to adopt:** An engineer owns building integrations and the operations team is ready for the new process.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -128,22 +128,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Do not assign a dedicated build team until a business DRI, executive sponsor, connector engineer, and protected weekly SME hours are explicitly committed.
+**Improvement Plan:** Wait to assign a full build team until you have a named business owner, an executive sponsor, an integration engineer, and protected weekly SME time.
 
 ---
 
-### UCR-05: For modernization or migration initiatives, is the target scope type explicitly agreed?
+### UCR-05: For code modernization, did everyone agree on the type of change?
 
 - **Lifecycle Phase:** Phase 1: Prioritize
-- **Intent:** Leaving unresolved whether a project is an Uplift (same-stack bump), Transform (cross-stack rewrite with fixed behavior), or Reimagine (greenfield rebuild with new behavior) causes constant disputes over what 'correct' means.
+- **Intent:** If teams do not agree whether they are doing an Uplift, a Transform, or a Reimagine, they will argue later about whether each change is right.
 - **Grounded in:** [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Stakeholders aligned on Uplift vs. Transform vs. Reimagine scope:** Explicit consensus exists on whether behavior stays fixed (Uplift/Transform) or changes (Reimagine).
-- [ ] **BP2 — Current-state dependency map and extracted business rules exist:** Codebase dependencies and undocumented business rules are mapped (e.g., via build logs, traces, or Claude Code modernization assessment).
-- [ ] **BP3 — Cutover vs. in-place modernization strategy (and code-freeze policy) is agreed:** For live codebases, teams agreed on leaf-inward partitioning, code-freeze windows, and CI/CD compatibility gates.
-- [ ] **BP4 — Dependent teams are aligned on participation and review commitments:** Upstream and downstream teams owning dependent systems agreed on how they will review and sign off.
+- [ ] **BP1 — Agreed on Uplift, Transform, or Reimagine:** Everyone knows if behavior stays the same (Uplift or Transform) or changes (Reimagine).
+- [ ] **BP2 — Mapped codebase dependencies and old business rules:** Current behavior and dependencies are mapped using build logs, traces, or Claude Code.
+- [ ] **BP3 — Agreed on cutover or in-place rollout and code freeze rules:** For live codebases, teams agreed on splitting into parts, freezing one part at a time, and guarding CI.
+- [ ] **BP4 — Dependent teams agreed on how they will review changes:** Other teams using the codebase confirmed how they will participate and approve.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -151,26 +151,26 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Hold an alignment workshop between production owners and engineering to lock the modernization type (Uplift, Transform, or Reimagine) and map codebase dependencies before writing workflow automation. Mark N/A if this is a greenfield business-process agent.
+**Improvement Plan:** Align production owners and engineers on Uplift, Transform, or Reimagine before building the workflow. Map dependencies first. Mark N/A if this is not a code modernization project.
 
 ---
 
-## Pillar 2: Discovery, Specification & Acceptance Bar
+## Pillar 2: Discovery, Spec and Acceptance Bar
 
-*Capture how work is actually done today, reimagine the target workflow, and lock written acceptance criteria or automated verification certificates before building.*
+*Learn how the work happens today, design the new workflow, and agree on the acceptance bar before building.*
 
-### DSP-01: How are you capturing current-state workflows, undocumented edge cases, and baseline metrics?
+### DSP-01: How are you documenting today's workflow, edge cases, and baseline numbers?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** In most enterprises, real process knowledge lives in SMEs' heads rather than up-to-date SOPs. Structured discovery protects SME time and establishes the baseline for proving value.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Most real process knowledge lives in people's heads, not in docs. Good discovery respects SME time and records baseline numbers to prove value later.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — End-to-end deep-dive sessions observe SMEs executing real cases:** Engineers and SMEs walk through actual work end-to-end, documenting every system, tool, and instinctual edge case.
-- [ ] **BP2 — Discovery sessions are recorded and analyzed to accelerate documentation:** Sessions are captured so Claude can help synthesize SOPs, decision logic, and edge-case inventories.
-- [ ] **BP3 — Baseline metrics (volume, cycle time, error rate, quality) are recorded:** Current-state performance is measured upfront to serve as the objective value baseline after launch.
-- [ ] **BP4 — An Agent Requirement Document (ARD) is started on day one of discovery:** Gaps in the living ARD drive the agenda of each SME session rather than open-ended interviews.
+- [ ] **BP1 — Deep-dive sessions watch SMEs run real cases end to end:** Engineers watch the real work, capturing every system, tool, and hidden edge case.
+- [ ] **BP2 — Discovery calls are recorded so Claude can help analyze them:** Recordings help turn messy conversations into clean SOPs and edge-case lists.
+- [ ] **BP3 — Baseline metrics are recorded upfront:** Current volume, cycle time, error rate, and quality numbers are written down.
+- [ ] **BP4 — An Agent Requirement Document (ARD) starts on day one:** Open gaps in the ARD guide each SME meeting instead of unstructured interviews.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -178,22 +178,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Draft an Agent Requirement Document (ARD) on day one covering business problem, current-state workflow, proposed scope, guardrails, evals, security, and risks. Use gaps in the ARD to structure recorded SME deep-dive sessions and capture baseline metrics.
+**Improvement Plan:** Start an Agent Requirement Document on day one of discovery. Use its empty sections to plan recorded SME sessions and capture baseline metrics.
 
 ---
 
-### DSP-02: Have you reimagined the target-state workflow at the same detail level as the current state?
+### DSP-02: Did you design the new workflow with the same detail as today's process?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Simply dropping an agent into a legacy human workflow misses value and creates hidden gaps. Writing the target state at equal granularity lets SMEs verify nothing critical was dropped.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Dropping an agent into an old human process leaves gaps. Writing both workflows at the same detail level lets experts compare them side by side.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Target-state workflow explicitly maps agent steps vs. human steps:** Clearly specifies which steps the agent executes, which stay human, and how human roles change.
-- [ ] **BP2 — Current and target states are written at matching granularity for side-by-side SME review:** SMEs have laid both workflows side by side to confirm no compliance check or edge case was silently dropped.
-- [ ] **BP3 — Escalation paths and unhandled-case routing are defined:** Explicitly defines what happens when the agent hits ambiguity, low confidence, or an out-of-scope case.
-- [ ] **BP4 — Integration with upstream/downstream dependent workflows is mapped:** Interaction points (triggers, UI where outputs appear, overrides) fit cleanly into surrounding business processes.
+- [ ] **BP1 — Clear split between agent steps and human steps:** Document what the agent does, what stays with people, and what changes in their daily job.
+- [ ] **BP2 — Current and future workflows match in detail for side-by-side review:** SMEs checked both side by side to make sure no important check was dropped.
+- [ ] **BP3 — Escalation and fallback paths are defined:** Everyone knows what happens when the agent hits a case it cannot handle.
+- [ ] **BP4 — Connections with other team workflows are mapped:** Triggers, output screens, and human overrides fit smoothly into surrounding tools.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -201,22 +201,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Document the reimagined target-state workflow at the exact same level of detail as the current-state process. Review side by side with SMEs to verify triggers, human review points, escalations, and downstream handoffs.
+**Improvement Plan:** Write the target workflow at the exact same level of detail as the current one. Walk through both side by side with SMEs to confirm nothing was missed.
 
 ---
 
-### DSP-03: Are written acceptance criteria agreed with all approvers and locked before production testing?
+### DSP-03: Are written acceptance criteria agreed and locked before production testing?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** A moving acceptance bar is one of the most common reasons enterprise agent go-lives stall. Criteria must be agreed in writing at design time, calibrated on real data, and locked before production testing.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** A moving goal post is a top reason launches get stuck. Approvers need to agree on the bar in writing early and lock it before production testing.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Accuracy targets, sampling coverage, and regression approach are documented:** Quantitative quality targets and how they will be measured are written down.
-- [ ] **BP2 — Critical errors (never-miss mistakes) are tiered with risk and compliance:** A short list of unacceptable errors is agreed and assigned stricter risk-tiered accuracy targets.
-- [ ] **BP3 — Entitlements, HITL checkpoints, interaction UX, and business metrics are included:** Acceptance criteria cover read/write boundaries, human-only actions, override UX, and leading/lagging business KPIs.
-- [ ] **BP4 — Approvers signed off on the criteria upfront as a go-live gate (not a ceiling):** Targets are calibrated after early experiments and locked before production testing so go-live sign-off becomes mechanical.
+- [ ] **BP1 — Accuracy targets and how to measure them are written down:** Includes sampling coverage and how regression testing will run.
+- [ ] **BP2 — Critical errors are listed and grouped by risk level:** Risk and compliance agreed on the mistakes the agent must never make.
+- [ ] **BP3 — Permissions, human checkpoints, UX, and business KPIs are covered:** Defines what the agent can read or write, where humans approve, and how success is measured.
+- [ ] **BP4 — Approvers signed off upfront as a go-live gate:** Targets are adjusted after early tests and locked before production testing so launch sign-off is clear.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -224,22 +224,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Co-author the written acceptance criteria with business, risk, and compliance approvers during Phase 2. Include risk-tiered critical errors, HITL gates, entitlements, and business metrics, and lock the bar prior to production testing.
+**Improvement Plan:** Write the acceptance criteria together with business, risk, and compliance approvers during design. Calibrate on early real data and lock the bar before production testing.
 
 ---
 
-### DSP-04: Have you defined an automated verification certificate for high-throughput agent outputs?
+### DSP-04: Do you have automated checks (a certificate) to prove high-volume outputs are right?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** For code modernization or high-volume agentic generation, every output needs machine-checkable evidence ('the certificate') so the agent can self-iterate and humans can trust the evidence without inspecting every line.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** For code modernization or large batch work, outputs need automated checks so the agent can fix issues on its own and reviewers can trust the evidence.
 - **Grounded in:** [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Verification checks run automatically without a human in the loop:** Tests, builds, type checks, static analysis, and security scans run automatically so the agent iterates until passing.
-- [ ] **BP2 — Differential, replay, or behavioral-spec verification matches the project type:** Original test suites (Uplift), traffic replay/differential tests (Transform), or spec-based tests + adversarial reviews (Reimagine) are included.
-- [ ] **BP3 — Independent adversarial review in a fresh context window is part of verification:** A separate Claude instance with a fresh context reviews changes against the spec/target for blocking issues.
-- [ ] **BP4 — Reviewers co-authored the certificate and confirmed they trust its evidence:** The people who promote changes helped write the certificate and verified it closes legacy test/telemetry gaps.
+- [ ] **BP1 — Checks run automatically without a human in the loop:** Builds, tests, type checks, and security scans run automatically so the agent can retry until green.
+- [ ] **BP2 — Checks match the type of work (tests, replay, or behavioral spec):** Uses existing tests for uplifts, traffic replay for transforms, or spec tests for reimagines.
+- [ ] **BP3 — A fresh Claude context runs an independent review:** A separate review pass checks changes against the spec to catch hidden problems.
+- [ ] **BP4 — Reviewers helped write the checks and trust them:** The people who merge changes helped define the certificate and closed gaps in old tests.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -247,22 +247,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND (BP2 OR BP3)
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Define a machine-checkable verification certificate co-authored with reviewers. Where legacy tests or telemetry are thin, use Claude upfront to build missing tests, replay harnesses, or staging benchmarks.
+**Improvement Plan:** Build an automated verification certificate together with reviewers. If old tests or telemetry are weak, use Claude upfront to build missing tests or replay harnesses.
 
 ---
 
-### DSP-05: Is a tiered human review and promotion policy agreed in advance to match agent throughput?
+### DSP-05: Is there a tiered human review policy so reviewers are not a bottleneck?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Agents produce outputs faster than humans can review diff-by-diff or case-by-case. Without an agreed tiered promotion policy, review becomes the bottleneck or individual approvers hesitate to sign off.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Agents create work faster than humans can inspect line by line. A tiered review policy puts expert time on high-risk items and keeps things moving.
 - **Grounded in:** [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Outputs/changes are tiered by blast radius and agent confidence:** Full human review is reserved for high-risk/critical paths, while low-risk, high-confidence tiers use lighter review.
-- [ ] **BP2 — Review output format is co-designed with SMEs to highlight flagged decisions:** Reviewers see structured evidence and flagged decisions directly without wading through raw diffs or transcripts.
-- [ ] **BP3 — Recurring review flags are fixed at the source in the workflow or certificate:** Teams cluster repeated flags and patch prompts/skills/checks instead of manually reviewing the same issue repeatedly.
-- [ ] **BP4 — Leadership explicitly sponsors the promotion policy and shared risk model:** Executive directive backs lighter review tiers so accountability is shared organizationally rather than pinned on one reviewer.
+- [ ] **BP1 — Changes are grouped by risk and agent confidence:** Critical paths get full human review while low-risk, high-confidence items get lighter review.
+- [ ] **BP2 — Review output is formatted with reviewers to show key decisions fast:** Reviewers see clear evidence and flagged items without digging through huge diffs.
+- [ ] **BP3 — Repeated review flags are fixed at the source:** When the same flag shows up often, the team fixes the workflow or checks instead of reviewing each one.
+- [ ] **BP4 — Leadership sponsors the lighter review tiers:** Top-down support means risk is shared by the company, not placed on one nervous approver.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -270,26 +270,26 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Establish a written, leadership-sponsored tiered promotion policy aligned with existing change management. Front-load SME hours on early samples to tune output formats and earn confidence for lighter review tiers.
+**Improvement Plan:** Write a tiered review policy backed by leadership and aligned with change management. Have SMEs review early samples to tune the format and build trust.
 
 ---
 
-## Pillar 3: Agent Architecture & Context Engineering
+## Pillar 3: Agent Architecture and Context
 
-*Favor a disciplined single-agent loop with progressive disclosure of skills and tools, avoiding Conway's-law subagent sprawl, Frankenprompts, and rigid harnesses.*
+*Keep the agent loop simple, load skills and tools only when needed, and avoid unnecessary subagent sprawl.*
 
-### ARC-01: Have you defaulted to a single-agent loop and justified any subagents by context boundaries?
+### ARC-01: Did you start with one main agent loop and only add subagents when proven needed?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Enterprises often mirror their org chart in subagents (Conway's law), causing lossy handoffs ('telephone game'), subagent sprawl, and 2x latency. Modern Claude models handle far more in a single loop.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Many companies create one subagent per team, copying their org chart. That adds latency and loses context between handoffs. Modern Claude models handle a lot in one loop.
 - **Grounded in:** [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md), [Building always-on agents](../sources/building-always-on-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Architecture starts with a single open-ended agent loop with harness budgets and write gates:** One model plans and executes in one shared context window, revising its plan mid-turn as raw tool results arrive.
-- [ ] **BP2 — Subagents are only used when justified by context bloat, parallelism, or tool/instruction conflict:** Multi-agent splits are backed by measurable eval evidence rather than org-chart ownership.
-- [ ] **BP3 — Any kept subagents are decomposed by context boundary and called as tools with a shared schema:** Main agent retains user conversation ownership, calls subagents as tools for isolated work (e.g., black-box verification), and verifies compact results.
-- [ ] **BP4 — Rigid pre-routing pipelines and legacy prompt workarounds are audited and removed:** Unnecessary intent classifiers, fixed reasoning pipelines, and older-model rules are audited (e.g., via /claude-api prompt-audit) so the model does the reasoning.
+- [ ] **BP1 — Starts with one open agent loop with turn limits and write gates:** One model plans and executes in one shared context, adjusting its plan as tool results come back.
+- [ ] **BP2 — Subagents are only added for real context bloat, parallel work, or tool conflict:** Any split into subagents is backed by eval results, not team boundaries.
+- [ ] **BP3 — Kept subagents are called as tools with a shared output shape:** The main agent keeps talking to the user, calls subagents for isolated work, and checks their compact output.
+- [ ] **BP4 — Old routing layers and outdated prompt rules are cleaned up:** Extra intent classifiers and workarounds from older models are removed so Claude can reason directly.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -297,22 +297,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 OR (BP2 AND BP3)
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Default to a single agent loop with turn/cost budgets and write gates. If migrating an existing multi-agent system, build an end-to-end eval and fold tightly coupled subagents into skills + tools one at a time, keeping a subagent only if the folded version scores worse.
+**Improvement Plan:** Default to one main agent loop with budgets and write gates. If you already have subagents, build an end-to-end eval and fold them into skills and tools one by one, keeping a subagent only if scores drop.
 
 ---
 
-### ARC-02: Are domain procedures and reference knowledge progressively disclosed via skills and knowledge bases?
+### ARC-02: Are instructions and reference docs loaded on demand with skills and knowledge bases?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Loading every instruction and policy upfront bloats context and degrades quality. Progressive disclosure keeps the initial context lean while letting the agent load specialized procedures on demand.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Stuffing every rule and document into the prompt upfront slows the agent down and hurts quality. Load short summaries first and pull details only when needed.
 - **Grounded in:** [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Domain workflows, ordering, and judgment rules live in modular Skills:** Agent sees short skill descriptions and loads full skill instructions only when relevant to the task.
-- [ ] **BP2 — Reference material (policies, specs, metrics) sits in searchable knowledge bases or skill reference files:** Agent pulls facts on demand via search/lookup tools instead of code blindly pasting large context into prompts.
-- [ ] **BP3 — Skill descriptions are tuned and tested for accurate triggering:** Evals explicitly verify that the agent loads the right skill for each task rather than ignoring or misfiring skills.
-- [ ] **BP4 — Skills have team DRIs and are periodically audited/pruned to prevent skill sprawl:** Each skill ships with its own evals and is maintained/pruned (e.g., via /skill-creator and /skill-doctor) to remove dead weight.
+- [ ] **BP1 — Team procedures and rules live in modular Skills:** The agent sees short skill descriptions and loads full instructions only when relevant.
+- [ ] **BP2 — Reference docs sit behind search tools or skill reference files:** The agent looks up policies and specs when needed instead of code pasting them into every prompt.
+- [ ] **BP3 — Evals check that the agent picks the right skill:** Tests verify that skill descriptions trigger at the right times.
+- [ ] **BP4 — Each skill has an owner and unused skills are pruned:** Teams ship evals with their skills and clean up unused ones with tools like /skill-doctor.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -320,22 +320,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Move domain SOPs out of the core system prompt into progressively disclosed Skills, put reference facts behind search tools, and assign team DRIs with skill-level evals and periodic pruning.
+**Improvement Plan:** Move domain SOPs out of the main system prompt into Skills, put reference material behind search tools, and assign owners to maintain and prune skills.
 
 ---
 
-### ARC-03: Are MCP tools designed around agent tasks with deferred loading and in-tool guardrails?
+### ARC-03: Are MCP tools built around agent tasks with deferred loading and built-in checks?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Mirroring raw REST endpoints leads to bloated tool lists (>30–50 tools) where tool selection degrades. Well-designed tools encapsulate mechanical logic, preconditions, and per-user permission checks.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Exposing every raw API endpoint creates too many tools (over 30 to 50), which confuses tool selection. Group tools by task and put hard checks inside the tools.
 - **Grounded in:** [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Tools are grouped by agent task / user intent rather than 1:1 API endpoint mirrors:** MCP servers are organized by source system, exposing cohesive task-shaped tools with clean schemas.
-- [ ] **BP2 — Active tool definitions stay lean or use Tool Search with deferred loading:** Avoids loading >30–50 tool definitions simultaneously into the system prompt.
-- [ ] **BP3 — Hard preconditions, validation, and per-user permission checks live inside the tools:** Tools validate required prior outputs and user entitlements, returning plain-text actionable refusals the model can reason over.
-- [ ] **BP4 — Mechanical work (payload construction, stream parsing, cheap entity resolution) stays in code:** Deterministic formatting and glue code execute reliably inside tools rather than wasting model tokens.
+- [ ] **BP1 — Tools are grouped by user intent instead of 1-to-1 API endpoints:** MCP servers map to source systems and expose clear, task-focused tools.
+- [ ] **BP2 — Tool list stays small or uses Tool Search with deferred loading:** Avoids loading more than 30 to 50 tool definitions into the prompt at once.
+- [ ] **BP3 — Preconditions, validation, and user permissions live inside tools:** Tools check access and required steps, returning plain error messages the model can act on.
+- [ ] **BP4 — Mechanical work stays in code inside tools:** Formatting payloads, parsing streams, and simple lookups run in code instead of spending model tokens.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -343,21 +343,21 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Refactor 1:1 API wrappers into task-oriented MCP tools, enable Tool Search with deferred loading when exceeding ~30 tools, and enforce preconditions and user permissions inside tools with clear error messages.
+**Improvement Plan:** Group raw API calls into task-shaped MCP tools, turn on Tool Search when you pass 30 tools, and enforce permissions and preconditions inside the tools.
 
 ---
 
-### ARC-04: Does a small central team own the system prompt and end-to-end quality bar?
+### ARC-04: Does one small central team own the system prompt and overall quality?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** When every contributing team edits the system prompt directly, organizations end up with a 'Frankenprompt' full of conflicting instructions, inconsistent voice, and watered-down localized evals.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** When every team edits the system prompt directly, you get a messy Frankenprompt with conflicting rules and weak local tests.
 - **Grounded in:** [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — One small central team owns the core system prompt and agent voice:** Prevent ad-hoc edits by routing all core system prompt changes through a single owning team.
-- [ ] **BP2 — Domain teams contribute via vetted skills, tools, and skill-level evals:** Teams shift ownership from standalone subagents to modular skills and MCP tools.
-- [ ] **BP3 — Every new skill, tool, and eval is vetted against the shared end-to-end eval before shipping:** Central gatekeeping ensures local improvements do not cause regressions elsewhere in the agent.
+- [ ] **BP1 — One small central team owns the system prompt and voice:** All edits to the core prompt go through one team to keep behavior consistent.
+- [ ] **BP2 — Domain teams contribute skills, tools, and skill-level evals:** Teams own modular skills and tools instead of separate subagents.
+- [ ] **BP3 — Every new skill and tool is tested against the shared end-to-end eval:** Central review makes sure a change in one area does not break another.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -365,22 +365,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 OR BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Establish a small central platform/quality team that owns the system prompt and shared end-to-end eval suite, while domain teams own their respective skills, tools, and local evals.
+**Improvement Plan:** Give one small central team ownership of the system prompt and the shared end-to-end eval suite while domain teams own their skills and tools.
 
 ---
 
-### ARC-05: How do you manage context window overhead, prompt caching, and long-session compaction?
+### ARC-05: How do you keep context lean, use prompt caching, and handle long sessions?
 
-- **Lifecycle Phase:** Phase 3: Build & Prove
-- **Intent:** System prompts, tool definitions, and memory files are loaded on every run. Unmanaged context growth drives up latency and cost and causes critical details to be lost during compaction.
+- **Lifecycle Phase:** Phase 3: Build and Prove
+- **Intent:** Everything loaded at startup runs on every turn. If context grows without control, cost and latency climb and important details get lost.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md), [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Initial per-run context overhead (prompt, tools, memory indexes) is kept lean:** Only compact indexes of skills, tools, and memory files load at startup; full details are pulled on demand.
-- [ ] **BP2 — Prompt caching is enabled on stable context prefixes:** Static system prompts, tool definitions, and stable instructions leverage prompt caching to cut cost and latency.
-- [ ] **BP3 — Session compaction or session rollover strategy is defined for long-running work:** Sessions compact older messages or start fresh sessions before hitting context limits.
-- [ ] **BP4 — Critical state is persisted to durable memory before compaction or session end:** Because compaction loses detail, important facts and task progress are written to memory along the way.
+- [ ] **BP1 — Startup context overhead is kept small:** Only short indexes of skills, tools, and memory load upfront, pulling full files on demand.
+- [ ] **BP2 — Prompt caching is turned on for stable prefixes:** Static prompts and tool definitions use prompt caching to cut cost and speed up runs.
+- [ ] **BP3 — Long sessions compact old messages or start a fresh session:** Clear rules handle sessions before they hit context limits.
+- [ ] **BP4 — Important facts are saved to memory before compaction:** Because compaction drops detail, key decisions and task progress are written to durable memory along the way.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -388,26 +388,26 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Audit initial context overhead, enable prompt caching on stable prefixes, and implement explicit compaction/rollover rules paired with durable memory writes so critical state survives.
+**Improvement Plan:** Trim startup context, enable prompt caching on stable instructions, and save key progress to durable memory before compacting or rotating sessions.
 
 ---
 
-## Pillar 4: Platform, Stateful Runtime & Always-On Primitives
+## Pillar 4: Platform, Runtime and Always-On Setup
 
-*Build a reusable agent platform (MCP gateway, sandboxed runtime, observability) and—for proactive or always-on agents—durable inbox, timer, memory, and outbox primitives.*
+*Use a shared agent platform and, for proactive agents, set up durable inbox, timers, memory, and outbox components.*
 
-### PLT-01: Are you building on a reusable enterprise/BU agent platform rather than bespoke per-agent infrastructure?
+### PLT-01: Are you building on a shared agent platform instead of starting from scratch each time?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Designing a new platform for every agent wastes months. One shared runtime, MCP gateway, and observability stack per enterprise or business unit compounds speed across every subsequent agent.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Building a brand-new runtime for every use case wastes months. One shared platform per company or business unit speeds up every next agent.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [Building always-on agents](../sources/building-always-on-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Hosting model (Claude Managed Agents, self-hosted Managed Agents, or custom) is chosen based on real constraints:** Decision accounts for data residency, existing platform team skills, operational capacity, and handover ownership.
-- [ ] **BP2 — Shared MCP gateway and reusable MCP servers are designed per source system:** Connectors built for the first agent can be reused by future agents in the same business unit.
-- [ ] **BP3 — Container lifecycle, session state storage, and observability are built into the platform early:** Full execution traces (tool calls, reasoning, latency, tokens) and session logs are captured from day one.
-- [ ] **BP4 — Harness, sandbox, and session log are decoupled for fault recovery:** If a sandbox or worker crashes, another can be provisioned and resume from the last event in the session log.
+- [ ] **BP1 — Hosting choice matches real data and team constraints:** Picked Claude Managed Agents, self-hosted Managed Agents, or custom infra based on data rules and ops capacity.
+- [ ] **BP2 — Shared MCP gateway and reusable MCP servers per source system:** Connectors built for the first agent can be reused by future agents.
+- [ ] **BP3 — Container lifecycle, session storage, and tracing are built early:** Full run logs, tool calls, latency, and token counts are tracked from the start.
+- [ ] **BP4 — Harness, sandbox, and session log are separated for recovery:** If a sandbox or worker crashes, another can spin up and resume from the last event.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -415,22 +415,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Select a hosting model (Claude Managed Agents, self-hosted Managed Agents, or custom SDK runtime) aligned with data residency and ops capacity. Standardize MCP servers, session storage, and tracing so the platform carries over to future agents.
+**Improvement Plan:** Pick a hosting model based on data residency and ops capacity. Standardize MCP servers, session storage, and observability so future agents can reuse them.
 
 ---
 
-### PLT-02: For event-driven or always-on agents, do you decouple triggers via a durable Event Inbox?
+### PLT-02: For event-driven or always-on agents, do triggers go through a durable Event Inbox?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Having webhooks or schedules invoke the agent directly causes competing concurrent runs and dropped events on crashes. A durable Event Inbox ensures reliability and single-worker serialization.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Letting webhooks call the agent directly causes duplicate runs and lost events on crashes. An Event Inbox keeps events safe and ordered.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — All event sources write to a durable Event Inbox (with status tracking and deduplication):** Webhooks, user messages, and background jobs append deduplicated rows to durable storage rather than invoking the agent directly.
-- [ ] **BP2 — HTTP handlers acknowledge events quickly and defer deep checks to the run:** Avoids webhook provider timeouts while deferring heavy validation (such as prompt-injection checks) to the worker run.
-- [ ] **BP3 — Only one active worker processes an inbox at a time, using the inbox as source of truth:** Prevents race conditions and duplicate work; crashed workers allow a replacement to pick up pending events safely.
-- [ ] **BP4 — Worker batches pending events and routes continuations to existing sessions:** Rapid sequential messages merge into one run; replies resume existing sessions while new topics open new sessions.
+- [ ] **BP1 — All event sources write to a durable Event Inbox with deduplication:** Webhooks, user messages, and jobs append rows to a database table with status tracking.
+- [ ] **BP2 — HTTP handlers reply fast and leave heavy checks for the run:** Avoids webhook timeouts while running deeper checks like prompt-injection checks inside the worker.
+- [ ] **BP3 — Only one active worker reads an inbox at a time:** Prevents two runs from colliding, and lets a new worker retry if one crashes mid-run.
+- [ ] **BP4 — Worker batches waiting events and resumes existing sessions when related:** Multiple quick messages merge into one run, and replies continue the same session.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -438,21 +438,21 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Introduce a durable Event Inbox (e.g., relational DB table per user/entity) with a fast-acking handler and single-active-worker pattern that batches pending events. Mark N/A for purely synchronous, single-turn user-prompted agents.
+**Improvement Plan:** Add a durable Event Inbox table with a fast HTTP handler and one active worker per inbox that batches pending events. Mark N/A for simple chat or synchronous agents.
 
 ---
 
-### PLT-03: How are proactive timers (follow-ups and recurring schedules) stored and fired?
+### PLT-03: How do proactive timers (follow-ups and schedules) wake the agent?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Proactive agents need to wake themselves up for deadlines and cadences without polluting the Event Inbox with future-dated items.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Proactive agents need a clean way to wake themselves up later without mixing future items into the Event Inbox.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Timers live in a durable store separate from the Event Inbox:** Event Inbox holds only ready-to-work events; future follow-ups and schedules live in a dedicated timer store.
-- [ ] **BP2 — Schema distinguishes one-shot follow-ups from recurring schedules:** Follow-ups mark done when fired; recurring schedules advance their due time to the next occurrence.
-- [ ] **BP3 — A dedicated scheduler (or durable execution engine / scheduled deployment) enqueues due events:** Scheduler polls due timers, updates timer state atomically, and pushes an event into the inbox (or starts a scheduled session).
+- [ ] **BP1 — Timers live in their own durable store separate from the inbox:** The inbox holds only ready events while future timers stay in a separate table.
+- [ ] **BP2 — Follow-ups and recurring schedules are tracked cleanly:** One-time follow-ups mark as done when fired, while recurring schedules move to the next due time.
+- [ ] **BP3 — A scheduler or managed schedule service fires due timers into the inbox:** A background scheduler polls due timers, updates them, and wakes the worker.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -460,22 +460,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Separate durable timer storage from the Event Inbox and use a scheduler or Claude Managed Agents scheduled deployments to enqueue due events cleanly. Mark N/A if the agent is strictly reactive.
+**Improvement Plan:** Store timers separately from the Event Inbox and use a scheduler or Claude Managed Agents scheduled deployments to trigger due work. Mark N/A if the agent is strictly reactive.
 
 ---
 
-### PLT-04: How does durable cross-session memory maintain continuity without duplicating systems of record?
+### PLT-04: How does cross-session memory keep context without copying other databases?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Stateful agents working across disjointed runs need durable memory that outlives workers, stores only what cannot be looked up elsewhere, and stays curated over time.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Always-on agents need durable memory across runs, but should only save what they cannot look up again in existing company systems.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Memory lives in durable storage (DB, object store, or Managed Agents memory store) that outlives workers:** Memory files are versioned and synced across runs rather than tied to ephemeral container disks.
-- [ ] **BP2 — Memory stores only what cannot be looked up again (using pointers for external records):** Avoids stale copies of issue trackers or CRM records by saving pointers instead of duplicating data.
-- [ ] **BP3 — Memory is structured into clear categories (user instructions, user notes, past messages, task progress):** Always loads user instructions and recent message context; uses lightweight indexes for larger notes and task-progress files.
-- [ ] **BP4 — Periodic memory curation ('dreaming') or pruning removes outdated entries:** Background review consolidates patterns across sessions and replaces stale or contradictory memories.
+- [ ] **BP1 — Memory lives in durable storage that outlives workers:** Memory files sit in a database, object store, or Managed Agents memory store.
+- [ ] **BP2 — Memory stores pointers to external systems instead of stale copies:** If data already lives in a CRM or ticket tool, save a pointer instead of duplicating it.
+- [ ] **BP3 — Memory is organized into instructions, user notes, past messages, and task progress:** Loads user instructions and recent messages upfront, and uses small indexes for larger notes and task files.
+- [ ] **BP4 — Periodic cleanup (dreaming) removes old or conflicting memories:** Background passes review past sessions to clean up outdated entries.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -483,22 +483,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND (BP2 OR BP3)
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Persist structured memory files (instructions, indexed notes, past messages, task progress) in durable storage, store pointers to external systems of record, and schedule periodic memory curation. Mark N/A for stateless single-run agents.
+**Improvement Plan:** Keep structured memory files in durable storage, save pointers to external records, and run periodic cleanup. Mark N/A for stateless single-run agents.
 
 ---
 
-### PLT-05: How are background agent outputs delivered, paced, and tuned to avoid user noise?
+### PLT-05: How are background results delivered without spamming users?
 
-- **Lifecycle Phase:** Phase 3: Build & Prove
-- **Intent:** Background and always-on agents should deliver concise outcomes rather than raw step-by-step streams, with pacing and evals that tune notification frequency.
+- **Lifecycle Phase:** Phase 3: Build and Prove
+- **Intent:** Background agents should send clear outcomes rather than noisy step-by-step updates, starting quiet and earning user attention.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Run completion explicitly supports three outcomes: send, stay silent, or defer for approval:** Agent can choose not to message the user when nothing actionable happened.
-- [ ] **BP2 — A durable Outbox and dispatcher handle delivery pacing and retry recovery when needed:** Outgoing messages are buffered and dispatched reliably rather than lost on transient delivery failures.
-- [ ] **BP3 — Notification volume starts quiet and is tuned with evals to balance noise vs. missed alerts:** Agent earns user attention over time rather than spamming low-value updates.
-- [ ] **BP4 — Production smoke tests verify end-to-end tool connectivity, triggers, and output UI before shadow mode:** Confirmed the deployed agent reaches every production tool and renders outputs in the target user interface.
+- [ ] **BP1 — A run can send a message, stay silent, or ask for approval:** The agent knows it can finish quietly when nothing needs user attention.
+- [ ] **BP2 — An Outbox and dispatcher handle pacing and retries when needed:** Outgoing messages are stored safely so delivery failures can recover cleanly.
+- [ ] **BP3 — Message frequency starts quiet and is tuned with evals:** Balances avoiding spam against missing important updates.
+- [ ] **BP4 — A production smoke test confirms every tool and UI path works:** Verified the deployed agent reaches all production tools and displays results before shadow mode.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -506,26 +506,26 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP4
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Allow runs to end silently when no action is needed, use an Outbox + dispatcher if pacing or delivery retries are required, tune notification thresholds via evals, and run a full production smoke test before shadow mode.
+**Improvement Plan:** Let runs finish silently when nothing is actionable, add an Outbox if you need pacing or retries, tune message volume with evals, and run a production smoke test.
 
 ---
 
-## Pillar 5: Security, Permissions & Governance
+## Pillar 5: Security, Permissions and Governance
 
-*Protect credentials, enforce least-privilege sandboxing, gate high-risk actions with classifiers or deferred human approvals, and maintain full audit traceability.*
+*Keep credentials outside the agent, enforce least privilege, gate risky actions, and keep a clear audit trail.*
 
-### SEC-01: How are runtime sandboxing, network egress, and sensitive credentials isolated from the agent?
+### SEC-01: Are the sandbox, network access, and credentials isolated from the agent?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Agents executing tools or code must run in isolated sandboxes and never directly hold raw user passwords or production API tokens in their execution environment.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Agents should run inside an isolated sandbox and never hold raw passwords or production tokens inside their own environment.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Agent and tool execution run inside an isolated, network-restricted sandbox:** Container/sandbox isolation restricts filesystem and network access strictly to approved endpoints.
-- [ ] **BP2 — Credentials are injected by an external proxy or Vault outside the agent environment:** Agent sends credential-less requests; an external proxy (or Managed Agents Vault) injects tokens before forwarding.
-- [ ] **BP3 — Model access path is formally approved for the workload's data classification:** Claude API / Bedrock / Vertex / Claude Code endpoint is approved for source code, customer data, or regulated records.
-- [ ] **BP4 — Secrets and PII are scrubbed or masked from non-production branches and eval datasets:** Data handling policy is settled before any sensitive data moves into evals, staging, or modernization branches.
+- [ ] **BP1 — Agent and tools run in a sandbox with restricted network egress:** Filesystem and outbound network access are locked down to approved endpoints only.
+- [ ] **BP2 — An external proxy or Vault injects credentials outside the sandbox:** The agent sends requests without secrets and a proxy adds the real credentials before forwarding.
+- [ ] **BP3 — The Claude model endpoint is approved for this data level:** Security approved the API, Bedrock, Vertex, or Claude Code path for this source code or customer data.
+- [ ] **BP4 — Secrets and PII are masked in test, eval, and dev environments:** Sensitive data rules are agreed before any data moves into evals or branches.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -533,21 +533,21 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Move all credentials out of the agent sandbox into an external credential-injecting proxy or Managed Agents Vault, enforce strict network egress rules, confirm approved model endpoints, and mask PII/secrets in eval and dev environments.
+**Improvement Plan:** Move credentials out of the sandbox into a proxy or Managed Agents Vault, lock down network egress, confirm model approval, and mask PII in eval datasets.
 
 ---
 
-### SEC-02: How are agent identity, least-privilege entitlements, and read/write boundaries enforced?
+### SEC-02: Are agent identity and read/write permissions enforced technically?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Over-privileged agents turn prompt injections or model mistakes into production incidents. Entitlements must be explicitly scoped and enforced at the tool/system boundary.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Giving an agent broad admin access turns a small mistake into a major incident. Permissions must be enforced in tools and IAM, not just in prompts.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md), [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Explicit read, write, and human-only boundaries are defined per system:** Every connected system has documented entitlements separating read access, permitted writes, and strictly human-only actions.
-- [ ] **BP2 — Least-privilege enforcement is technical (not just prompt instructions):** For example, coding agents write only to modernization branches with no production credentials; tools enforce per-user permissions.
-- [ ] **BP3 — Agent has a distinct identity separate from generic admin service accounts:** All agent reads and writes are attributable to the agent identity (and/or delegated user) in system audit logs.
+- [ ] **BP1 — Clear read, write, and human-only boundaries exist for every system:** Documented list of what the agent can read, what it can write, and what stays human-only.
+- [ ] **BP2 — Least privilege is enforced in code and IAM, not just prompts:** Coding agents write only to modernization branches with no prod keys, and tools check per-user rights.
+- [ ] **BP3 — The agent has its own identity for audit logs:** Every read and write is tied to the agent identity instead of a shared admin account.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -555,21 +555,21 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Define a formal entitlement matrix (read vs. write vs. human-only), provision a dedicated least-privilege agent identity, and enforce per-user/per-branch access checks in tools and IAM—never rely on system prompts alone.
+**Improvement Plan:** Write an entitlement list (read, write, human-only), give the agent its own least-privilege identity, and enforce limits in IAM and tool code.
 
 ---
 
-### SEC-03: How do you govern autonomous vs. human-approved tool calls (classifiers and deferred calls)?
+### SEC-03: How do you control automatic vs. human-approved tool calls?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Unattended and high-impact agents need layered runtime permissioning: auto-mode classifiers to block dangerous actions and non-blocking deferred tool calls for irreversible decisions.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** Agents working on their own need clear rules for every tool call: run automatically, block with a safety check, or pause for human approval.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Every tool call is classified into proceed automatically, block, or require human approval:** Clear permission policy maps each tool and parameter risk tier to an execution mode.
-- [ ] **BP2 — Auto-mode / safety classifiers review higher-risk actions at runtime:** Classifiers intercept and block dangerous actions so Claude can recover with a safer approach without constant human nags.
-- [ ] **BP3 — Irreversible or high-risk actions use non-blocking deferred tool calls for HITL approval:** Session pauses mid-call, presents an interactive approval request to the user, frees the worker for other events, and resumes on reply.
+- [ ] **BP1 — Every tool call is mapped to auto-run, block, or human approval:** Clear permission policy defines how each action is handled.
+- [ ] **BP2 — Auto-mode safety classifiers check risky actions at runtime:** Classifiers block dangerous actions so Claude can pick a safer path without bothering users for every step.
+- [ ] **BP3 — Irreversible actions pause with deferred tool calls for human approval:** The session saves mid-call, asks the user for approval, frees the worker for other tasks, and resumes when answered.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -577,21 +577,21 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND (BP2 OR BP3)
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Implement tiered runtime permission policies (or Claude Managed Agents permission policies): automate safe reads, guard medium-risk actions with classifiers, and pause irreversible actions via deferred tool calls.
+**Improvement Plan:** Set up tiered runtime permission policies: allow safe reads, check risky actions with classifiers, and pause irreversible actions using deferred tool calls.
 
 ---
 
-### SEC-04: How do you defend against prompt injection and untrusted external content?
+### SEC-04: How do you protect against prompt injection and untrusted external content?
 
-- **Lifecycle Phase:** Phase 2: Discover & Design
-- **Intent:** Agents processing external emails, webhooks, documents, or web pages face prompt-injection risks that can hijack tool calls or poison persistent memory.
+- **Lifecycle Phase:** Phase 2: Discover and Design
+- **Intent:** When an agent reads outside emails, webhooks, or docs, hidden instructions can try to hijack tool calls or poison memory.
 - **Grounded in:** [Building always-on agents](../sources/building-always-on-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — External inputs undergo prompt-injection screening during run execution:** Untrusted payloads are inspected before triggering privileged tool calls.
-- [ ] **BP2 — Memory stores are attached read-only when processing untrusted external content:** Prevents malicious external inputs from writing poisoned instructions into persistent agent memory.
-- [ ] **BP3 — New dependencies, generated code, and external outputs pass automated security/license scans:** Static analysis, vulnerability scanning, and license checks gate any code or artifact the agent produces.
+- [ ] **BP1 — External inputs are checked for prompt injection during the run:** Untrusted content is screened before triggering sensitive tools.
+- [ ] **BP2 — Memory is attached read-only when reading untrusted external content:** Stops outside inputs from writing bad instructions into long-term memory.
+- [ ] **BP3 — Generated code and new packages pass security and license scans:** Automated scans check every new dependency or code change the agent produces.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -599,21 +599,21 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 OR BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Add prompt-injection defenses inside the run pipeline, mount memory stores read-only during sessions that ingest untrusted external data, and gate agent-produced code/dependencies with automated vulnerability and license checks.
+**Improvement Plan:** Add prompt-injection checks inside the run, mount memory read-only when handling external content, and run automated security and license scans on generated code.
 
 ---
 
-### SEC-05: Are compliance reviews parallelized early and is every agent decision auditable end-to-end?
+### SEC-05: Are compliance reviews running early and is every action traceable?
 
 - **Lifecycle Phase:** Phase 4: Go Live
-- **Intent:** Running the first security or compliance review the week before go-live derails launches. Regulated enterprises also require full traceability linking every output to its agent transcript and evidence.
+- **Intent:** Doing the first security review the week before launch almost always delays go-live. Regulated teams also need a full trail from every output back to the transcript.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Security, risk, and compliance reviews run in parallel from Phase 1/2:** Governance stakeholders review the ARD and acceptance criteria early rather than surprising the team at go-live.
-- [ ] **BP2 — Every agent action/PR is linked to its full transcript, versioned prompts, and verification evidence:** Auditors can trace any production outcome back to the exact agent version, tool calls, reasoning, and certificate/eval pass.
-- [ ] **BP3 — Governance documentation and SOPs are updated to reflect the agentic workflow before go-live:** Compliance artifacts accurately describe the new human+agent control environment.
+- [ ] **BP1 — Security, risk, and compliance join from Phase 1 or 2:** Governance teams review the ARD and acceptance bar early instead of at the end.
+- [ ] **BP2 — Every output or PR links to its transcript, prompt version, and test evidence:** Auditors can trace any result back to the exact agent version, tool calls, and checks.
+- [ ] **BP3 — Governance docs and SOPs are updated before launch:** Company compliance docs accurately describe the new agent process.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -621,26 +621,26 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Engage risk/compliance on day one, link every production output or PR to immutable transcripts and versioned releases, and update enterprise governance documentation prior to go-live sign-off.
+**Improvement Plan:** Bring risk and compliance in on day one, link every output or PR to its full transcript and release version, and update governance docs before sign-off.
 
 ---
 
-## Pillar 6: Evaluations, Production Proof & Operations
+## Pillar 6: Evals, Shadow Mode and Operations
 
-*Prove agent quality on production-faithful evals, hillclimb systematically, validate in shadow mode, optimize token economics, and sustain performance over time.*
+*Test on real data, improve in a disciplined loop, prove it in shadow mode, control token costs, and keep an owner after launch.*
 
-### EVO-01: Is your golden evaluation dataset built from production-faithful snapshots with a held-out set?
+### EVO-01: Are your evals built from real production snapshots with a held-out test set?
 
-- **Lifecycle Phase:** Phase 3: Build & Prove
-- **Intent:** Agents built on synthetic or cherry-picked offline data hit painful surprises in production. Production-faithful snapshots, locked versions, rationales, and a held-out set prevent overfitting.
+- **Lifecycle Phase:** Phase 3: Build and Prove
+- **Intent:** Agents tested only on fake or cleaned-up data run into surprises in production. Real snapshots, saved explanations, and a held-out set keep scores honest.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Evals use uncleaned snapshots of live production systems (via mock MCPs) matching production proportions:** Preserves real-world messiness and covers common paths, edge cases, and hard variants (not synthetic data beyond day-zero prototypes).
-- [ ] **BP2 — Every eval case preserves SME rationale (not just pass/fail labels) and is version-locked:** Rationales explain why an answer is right/wrong, and version locking ensures score deltas reflect agent changes rather than dataset drift.
-- [ ] **BP3 — A held-out evaluation set is reserved for pre-release checks to prevent overfitting:** Cases never used during hillclimbing verify that prompt/skill tuning generalizes to unseen tasks.
-- [ ] **BP4 — Acceptance criteria are encoded into cost-weighted code and rubric graders with an SME review UI:** One-command harness grades all cases, weights missed critical errors higher than false alarms, and lets SMEs give plain-text feedback without touching code.
+- [ ] **BP1 — Evals use uncleaned snapshots of live systems through mock MCPs:** Keeps real-world messiness and matches the real mix of normal and hard cases.
+- [ ] **BP2 — Cases save the SME explanation (not just pass/fail) and are version-locked:** Explanations help fix bugs, and locked versions make sure score changes reflect agent updates.
+- [ ] **BP3 — A held-out set is kept aside for pre-release checks:** Cases never used during tuning confirm the agent did not just memorize the eval set.
+- [ ] **BP4 — Graders reflect error cost and SMEs have a simple review UI:** One command grades all cases, weights missed critical errors higher, and lets SMEs leave plain feedback.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -648,22 +648,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP4
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Build a versioned golden dataset from live production snapshots served through mock MCP servers (start with even 10 golden cases via /claude-api build-eval), capture SME rationales in a simple review UI, reserve a held-out set, and weight graders by error cost.
+**Improvement Plan:** Create a version-locked golden set from live production snapshots using mock MCPs. Save SME rationales in a simple review UI, keep a held-out set, and weight graders by error cost.
 
 ---
 
-### EVO-02: Do you hillclimb systematically by clustering trace failures and shipping versioned releases?
+### EVO-02: Do you improve the agent by grouping trace failures and shipping versioned releases?
 
-- **Lifecycle Phase:** Phase 3: Build & Prove
-- **Intent:** Patching prompts one anecdote at a time overfits the agent and causes silent regressions. Systematic hillclimbing runs multi-trial evals, clusters root causes across traces, and fixes the biggest failure mode first.
+- **Lifecycle Phase:** Phase 3: Build and Prove
+- **Intent:** Fixing one bug at a time often breaks something else. Run multiple trials, group the most common failure patterns across traces, and fix the biggest problem first.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Each hillclimb round runs the full eval set (with multiple trials for non-determinism):** Catches intermittent failures (e.g., 1-in-2 regressions) and checks which specific tasks flipped rather than only aggregate scores.
-- [ ] **BP2 — Full execution traces are reviewed and clustered by failure mode before patching:** SMEs and Claude Code analyze trajectories to fix the most common root cause first rather than the most recent anecdote.
-- [ ] **BP3 — Ground-truth labels are also audited and corrected when the agent surfaces stale policy:** Disagreements are checked against current policy so the golden dataset itself stays accurate.
-- [ ] **BP4 — Hillclimbing has a defined budget/stop rule and ships versioned releases:** Uses a fast subset for quick checks, reserves full runs for confirmation, and tracks exact agent versions against scores.
+- [ ] **BP1 — Each round runs the full eval set with multiple trials:** Catches flaky failures and checks which exact cases flipped from pass to fail.
+- [ ] **BP2 — Full traces are reviewed and grouped by failure type before patching:** SMEs and Claude Code find root causes so the team fixes the most common failure mode first.
+- [ ] **BP3 — Ground-truth labels are also fixed when old policy is found:** Checks disagreements against current rules so the golden dataset stays right.
+- [ ] **BP4 — Hillclimbing has a budget, a stop rule, and versioned releases:** Uses a small set for quick checks, runs the full set to confirm, and tags every release.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -671,22 +671,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Adopt a structured hillclimb loop (or /claude-api hillclimb): run multi-trial evals, cluster trace failures with Claude Code, patch prompts/skills/tools for the top cluster, audit ground truth, and tag versioned releases under a defined eval budget.
+**Improvement Plan:** Run multi-trial evals, group trace failures with Claude Code, patch the biggest failure cluster first, check ground truth, and ship versioned releases within an eval budget.
 
 ---
 
-### EVO-03: Are you proving the agent in production shadow mode (or a small end-to-end pilot) before full cutover?
+### EVO-03: Are you testing in production shadow mode or a small pilot before full launch?
 
-- **Lifecycle Phase:** Phase 3: Build & Prove
-- **Intent:** Test environments never surface all real integration quirks, latency spikes, or data edge cases. Running in production shadow mode alongside the current process proves readiness with zero customer risk.
+- **Lifecycle Phase:** Phase 3: Build and Prove
+- **Intent:** Test environments never show every real integration quirk or live edge case. Shadow mode proves the agent on live traffic with zero customer risk.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md), [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Agent runs in production shadow mode on live cases without acting on outputs:** Reaches shadow mode as early as possible to validate live integrations, latency, and real-world edge cases.
-- [ ] **BP2 — SMEs grade both the agent and the current human process on the exact same rubric:** Produces apples-to-apples evidence comparing agent performance to the existing baseline.
-- [ ] **BP3 — Every shadow-mode or pilot error is fed back into the golden dataset:** Live mistakes continuously strengthen the regression suite before go-live.
-- [ ] **BP4 — For modernization/batch runs, an end-to-end pilot on a small partition proves promotion policy and cost:** Fixes workflow and review bottlenecks while cheap before scaling across the full codebase.
+- [ ] **BP1 — Agent runs in production shadow mode without acting on outputs:** Gets to shadow mode early to test live tools, latency, and real data.
+- [ ] **BP2 — SMEs grade the agent and today's human process on the same rubric:** Gives a fair side-by-side comparison before go-live.
+- [ ] **BP3 — Every error found in shadow mode or pilot goes into the golden set:** Real mistakes strengthen the regression suite before launch.
+- [ ] **BP4 — For batch or modernization work, a small end-to-end pilot proves the flow first:** Fixes workflow and review issues while small before scaling to the full codebase.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -694,22 +694,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: (BP1 OR BP4) AND BP3
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Promote the agent into production shadow mode as early as possible, grade agent and current-process outputs on the same rubric, and feed every discovered error back into the golden dataset before requesting go-live sign-off.
+**Improvement Plan:** Get into production shadow mode early, grade both the agent and current process on the same rubric, and add every mistake back into the golden dataset.
 
 ---
 
-### EVO-04: How are you measuring and optimizing token economics, latency, and model tiering?
+### EVO-04: Are you tracking token costs, latency, and picking the right model per step?
 
-- **Lifecycle Phase:** Phase 3: Build & Prove
-- **Intent:** Verification, retries, and unoptimized context can dominate token spend. Measuring cost per case during pilots and shadow mode lets teams optimize systematically without sacrificing quality.
+- **Lifecycle Phase:** Phase 3: Build and Prove
+- **Intent:** Retries, heavy checks, and large prompts can quickly grow token bills. Measuring real pilot spend helps you optimize without losing quality.
 - **Grounded in:** [How to prepare for AI-driven code modernization projects](../sources/how-to-prepare-for-ai-driven-code-modernization-projects.md), [Building agents: When to fold subagents into your main agent loop](../sources/building-agents-when-to-fold-subagents-into-your-main-agent-loop.md), [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — Token usage and cost per case are measured in pilot/shadow mode and extrapolated:** Establishes a realistic cost floor (identifying unknowns like live reconciliation) and sets cost-per-case alerts.
-- [ ] **BP2 — Expensive verification checks sit behind cheaper deterministic gates:** Fast, cheap checks (lint, compile, schema validation) fail early before triggering heavy model-based verification.
-- [ ] **BP3 — Model tiering and retry rates are analyzed empirically:** Balances Sonnet for high-volume mechanical steps vs. frontier models for hard reasoning/adversarial review—checking that cheap retries don't cost more than one strong pass.
-- [ ] **BP4 — Cost optimization changes (caching, token trimming, effort) are tested one at a time against evals:** Uses profiling (e.g., /claude-api cost-optimize) to cut cost and latency while verifying zero quality regression.
+- [ ] **BP1 — Token usage and cost per case are measured in pilot or shadow mode:** Estimates full-scale cost floor and sets alerts for cost spikes.
+- [ ] **BP2 — Cheap deterministic checks run before expensive model checks:** Fast checks like lint, compile, or schema checks fail early before spending tokens.
+- [ ] **BP3 — Model choice and retry rates are checked with real numbers:** Uses Sonnet for high-volume mechanical steps and stronger models for hard reasoning, making sure cheap retries do not cost more.
+- [ ] **BP4 — Cost tweaks are tested one at a time against evals:** Caching, token trimming, and effort tuning are verified so quality stays high.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -717,22 +717,22 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND (BP2 OR BP3)
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Instrument token spend and latency per case during pilot/shadow mode, gate heavy verification behind cheap checks, analyze retry rates across model tiers, and apply cost optimizations one change at a time against your eval suite.
+**Improvement Plan:** Measure token cost per case during pilot or shadow mode, put cheap checks before heavy verification, check retry rates by model tier, and test cost optimizations one change at a time.
 
 ---
 
-### EVO-05: Are go-live ownership, phased rollout, rollback triggers, and ongoing maintenance established?
+### EVO-05: Do you have a clear go-live owner, rollback trigger, and ongoing maintenance plan?
 
-- **Lifecycle Phase:** Phase 4–5: Go Live & Sustain
-- **Intent:** Go-live stalls when no single owner can make the go/no-go call or operations aren't ready. Post-launch, agents degrade quickly without a named owner, regression evals, and SOP synchronization.
+- **Lifecycle Phase:** Phase 4 and 5: Go Live and Sustain
+- **Intent:** Launches stall when nobody owns the final call or operations are not ready. After launch, agents drift fast without an owner and regular evals.
 - **Grounded in:** [How Anthropic's engineers turn ideas into AI agents](../sources/how-anthropics-engineers-turn-ideas-into-ai-agents.md)
 
 **Best Practices (Check all that apply):**
 
-- [ ] **BP1 — A single decision owner makes the evidence-backed go/no-go call:** Avoids decision paralysis by designating one accountable sign-off owner using the pre-agreed acceptance criteria.
-- [ ] **BP2 — Phased rollout, in-flight cutover plan, and on-call rollback trigger are defined:** Starts with best-performing case types, gradually reduces human review based on agreed evidence, and has a concrete rollback trigger actionable without a meeting.
-- [ ] **BP3 — User training and change management explicitly normalize overriding and escalating the agent:** Users understand what the agent does/doesn't do, why it helps their day, and that overriding it is expected.
-- [ ] **BP4 — Named tech + SME owners run ongoing sampled QA, drift/cost alerts, and SOP-to-agent sync:** Agent enters standard CI/CD release governance; live errors feed the golden dataset; model upgrades become routine eval-gated changes; SOP and agent instructions stay in lockstep.
+- [ ] **BP1 — One decision owner makes the final go/no-go call using the evidence:** Avoids stalled approvals by naming one accountable sign-off owner.
+- [ ] **BP2 — Phased rollout, cutover plan, and clear rollback trigger are ready:** Starts with the strongest case types, lowers human review as trust grows, and lets on-call roll back without a meeting.
+- [ ] **BP3 — User training makes overriding and escalating feel normal:** Users know what the agent does, how it helps their day, and that overriding it is expected.
+- [ ] **BP4 — Named tech and SME owners run QA, drift alerts, and keep SOPs in sync:** Changes follow normal release pipelines, live errors feed evals, model upgrades are routine, and SOPs stay matched with agent prompts.
 
 **Risk Rules (Evaluated Top-to-Bottom):**
 
@@ -740,6 +740,6 @@ Like an AWS Well-Architected Review, this is **not a pass/fail audit**. It is a 
 - `MEDIUM RISK`: BP1 AND BP2 AND BP4
 - `HIGH RISK`: Otherwise (default fallback)
 
-**Improvement Plan:** Name one go/no-go decision owner and post-launch tech + SME owners before launch. Document an unambiguous rollback trigger, deliver role-specific change management, integrate prompt/model changes into standard release pipelines, and keep SOPs and agent instructions updated together.
+**Improvement Plan:** Name one go-live decision owner and ongoing tech plus SME owners before launch. Write a clear rollback trigger, train users on overrides, and keep SOPs and agent instructions updated together.
 
 ---

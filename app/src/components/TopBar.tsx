@@ -58,6 +58,27 @@ export function TopBar({
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line-strong bg-canvas/95 backdrop-blur-sm">
+      {/* Top Attribution Strip */}
+      <div className="bg-ink text-canvas">
+        <div className="mx-auto flex h-8 max-w-[1380px] items-center justify-center px-5 text-xs">
+          <a
+            href="https://github.com/oieduardorabelo/claude-well-architected-review"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-canvas/90 transition hover:text-white"
+          >
+            <span>Made with</span>
+            <span className="text-clay" aria-hidden="true">
+              ♥
+            </span>
+            <span>by</span>
+            <span className="underline decoration-canvas/40 underline-offset-4 hover:decoration-white">
+              @oieduardorabelo
+            </span>
+          </a>
+        </div>
+      </div>
+
       {/* Main Navigation Row */}
       <div className="mx-auto flex h-15 max-w-[1380px] items-center justify-between gap-4 px-5">
         <button
@@ -66,10 +87,10 @@ export function TopBar({
           className="flex items-center gap-2.5 rounded-lg py-1 pr-2 text-left transition hover:opacity-80"
         >
           <span className="font-editorial flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-clay text-sm font-semibold text-white">
-            C
+            CC
           </span>
           <span className="hidden text-sm font-semibold tracking-tight text-ink sm:inline">
-            Claude Agent Framework
+            Claude Community
           </span>
         </button>
 
